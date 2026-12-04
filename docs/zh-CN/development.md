@@ -58,7 +58,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 vfox plugin test .
 ```
 
-测试文件先调用一次 `vfox.test` 里的 `test.load()`，再通过它返回的对象调用真正的钩子。HTTP 用假响应替身，所以不需要网络。`tests/detect_test.lua` 用替身的目录列表和版本文件覆盖检测逻辑（生效的 `DART_SDK`、`PATH`、Flutter 自带 SDK、asdf、mise、排除 vfox 自己安装的内容、损坏的目录，以及 Windows 上的 `dart.exe`）；在低于 1.1.0 的 vfox 上会跳过。`tests/releases_test.lua` 覆盖版本列表：每一页都会读取，重复的 `nextPageToken` 会报错，失败的请求会报告所在步骤和 HTTP 状态。vfox 会自动发现每个 `tests/**/*_test.lua`，新增测试文件不需要在任何地方登记。见 vfox 的[测试与调试插件](https://vfox.dev/zh-hans/plugins/create/testing.html)。
+测试文件先调用一次 `vfox.test` 里的 `test.load()`，再通过它返回的对象调用真正的钩子。HTTP 用假响应替身，所以不需要网络。`tests/detect_test.lua` 用替身的目录列表和版本文件覆盖检测逻辑（生效的 `DART_SDK`、`PATH`、Flutter 自带 SDK、Homebrew 的 formula 和 flutter cask、asdf、mise、排除 vfox 自己安装的内容、损坏的目录，以及 Windows 上的 `dart.exe`）；在低于 1.1.0 的 vfox 上会跳过。`tests/releases_test.lua` 覆盖版本列表：每一页都会读取，重复的 `nextPageToken` 会报错，失败的请求会报告所在步骤和 HTTP 状态。vfox 会自动发现每个 `tests/**/*_test.lua`，新增测试文件不需要在任何地方登记。见 vfox 的[测试与调试插件](https://vfox.dev/zh-hans/plugins/create/testing.html)。
 
 `tests/e2e` 里的 Go 模块只依赖标准库；短模式会跳过容器套件，足够快，适合本地检查：
 

@@ -4,6 +4,10 @@
 
 按发布版本列出用户能感受到的变化。
 
+## 未发布
+
+- `vfox link --detect dart` 能找到更多 Homebrew 装的 Dart，macOS 和 Linux 上都可以，`HOMEBREW_PREFIX` 下的也能找到：`flutter` cask 装的 Flutter 自带的 Dart、homebrew-core 的 `dart-sdk` formula，以及 Linux 上 dart-lang tap 的 `dart` formula。其中 0.1.3 只能找到 `/opt/homebrew` 和 `/usr/local` 里的 `dart` formula。
+
 ## 0.1.3（2026-11-18）
 
 - 渠道版本列表会读到最后一页。以前某个渠道列表中排在前 1000 项之后的版本会在 `vfox search` 和 `vfox install` 中悄悄缺失。实际上没有版本缺失。

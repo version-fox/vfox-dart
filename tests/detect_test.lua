@@ -192,4 +192,83 @@ for _, command in ipairs(seenCommands) do
 end
 assert(sawDir, "windows must list directories with dir /b")
 
-print("PASS: Detect found the active SDK, PATH, Flutter, asdf and mise entries on both platforms")
+-- Homebrew's flutter cask: the Dart of the Flutter in share/flutter of the prefix, also below
+-- HOMEBREW_PREFIX, on Linux and on macOS.
+local function brewSdk(osType, env, sdks)
+    files = {}
+    dirs = {}
+    RUNTIME.osType = osType
+    fakeEnv = {
+        HOME = "/fake/home",
+        PATH = "",
+        DART_SDK = "",
+        DART_HOME = "",
+        FLUTTER_HOME = "",
+        VFOX_HOME = "/fake/.vfox",
+        HOMEBREW_PREFIX = "",
+    }
+    for name, value in pairs(env) do
+        fakeEnv[name] = value
+    end
+    for home, version in pairs(sdks) do
+        addSdk(home, version, { "dart" })
+    end
+    return detect()
+end
+
+local function brewDart(osType, env, sdks)
+    local homes = {}
+    for prefix, version in pairs(sdks) do
+        homes[prefix .. "/share/flutter/bin/cache/dart-sdk"] = version
+    end
+    local result = brewSdk(osType, env, homes)
+    for home, version in pairs(homes) do
+        expect(result, version, home)
+    end
+end
+brewDart("linux", { HOMEBREW_PREFIX = "/fake/brew/" }, {
+    ["/home/linuxbrew/.linuxbrew"] = "3.14.0",
+    ["/fake/home/.linuxbrew"] = "3.13.7",
+    ["/fake/brew"] = "3.13.5",
+})
+brewDart("darwin", {}, { ["/opt/homebrew"] = "3.14.0", ["/usr/local"] = "3.13.7" })
+-- Homebrew's formulae under every prefix: dart of the dart-lang tap and dart-sdk of homebrew-core,
+-- linked from opt or only in the Cellar.
+for _, case in ipairs({
+    { "linux", {}, "/home/linuxbrew/.linuxbrew/opt/dart/libexec" },
+    { "linux", {}, "/fake/home/.linuxbrew/opt/dart-sdk/libexec" },
+    { "linux", { HOMEBREW_PREFIX = "/fake/brew" }, "/fake/brew/opt/dart-sdk/libexec" },
+    { "darwin", {}, "/opt/homebrew/opt/dart-sdk/libexec" },
+    { "darwin", {}, "/usr/local/opt/dart-sdk/libexec" },
+}) do
+    local result = brewSdk(case[1], case[2], { [case[3]] = "3.14.2" })
+    expect(result, "3.14.2", case[3])
+end
+files = {}
+dirs = {}
+addSdk("/home/linuxbrew/.linuxbrew/Cellar/dart-sdk/3.14.1/libexec", "3.14.1", { "dart" })
+dirs["/home/linuxbrew/.linuxbrew/Cellar/dart-sdk"] = { "3.14.1" }
+RUNTIME.osType = "linux"
+fakeEnv = {
+    HOME = "/fake/home",
+    PATH = "",
+    DART_SDK = "",
+    DART_HOME = "",
+    FLUTTER_HOME = "",
+    VFOX_HOME = "/fake/.vfox",
+    HOMEBREW_PREFIX = "",
+}
+expect(detect(), "3.14.1", "/home/linuxbrew/.linuxbrew/Cellar/dart-sdk/3.14.1/libexec")
+-- A version that Homebrew's dart formula has too stays reported from the formula.
+files = {}
+dirs = {}
+addSdk("/opt/homebrew/opt/dart/libexec", "3.14.0", { "dart" })
+addSdk("/opt/homebrew/share/flutter/bin/cache/dart-sdk", "3.14.0", { "dart" })
+local both = detect()
+expect(both, "3.14.0", "/opt/homebrew/opt/dart/libexec")
+assert(
+    both["3.14.0\0/opt/homebrew/share/flutter/bin/cache/dart-sdk"] == nil,
+    "the cask's Dart must not take over a version of the formula"
+)
+
+print("PASS: Detect found the active SDK, PATH, Flutter, asdf, mise and Homebrew's formulae and Flutter")

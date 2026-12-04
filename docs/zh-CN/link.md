@@ -25,7 +25,7 @@ vfox link --detect -y dart
 - `PATH` 里的每一项：结尾是 `.../bin` 时会去掉 `bin` 再检查 SDK 主目录，同时也会检查那里的 Flutter `.../bin/cache/dart-sdk`。
 - asdf（`${ASDF_DATA_DIR}/installs/dart`，默认 `~/.asdf/installs/dart`）和 mise（`${MISE_DATA_DIR}/installs/dart`，默认在设置了 `XDG_DATA_HOME` 时为 `${XDG_DATA_HOME}/mise/installs/dart`，否则为 `~/.local/share/mise/installs/dart`；Windows 上还有 `%LOCALAPPDATA%\mise\installs\dart`）。
 - Windows 上还有：Scoop（`~/scoop/apps/dart-sdk/current`）、`Program Files\Dart` 下的子目录，以及 Chocolatey（`%ProgramData%\chocolatey\lib\dart-sdk\tools`）。
-- Unix 上还有：`/usr/lib/dart`、`/opt/dart-sdk`、`~/dart-sdk`，常见 Flutter 根目录 `~/flutter`、`/opt/flutter`、`/usr/local/flutter`，Homebrew（`/opt/homebrew/opt/dart/libexec`、`/usr/local/opt/dart/libexec` 及其 Cellar 版本），以及 `/opt/dart*`。
+- Unix 上还有：`/usr/lib/dart`、`/opt/dart-sdk`、`~/dart-sdk`，常见 Flutter 根目录 `~/flutter`、`/opt/flutter`、`/usr/local/flutter`，`/opt/homebrew` 和 `/usr/local` 里 Homebrew 的 `dart` formula（`opt/dart/libexec` 及其 Cellar 版本），`/opt/dart*`，最后是 Homebrew 的其余位置：在前缀 `$HOMEBREW_PREFIX`、`/opt/homebrew`、`/usr/local`、`/home/linuxbrew/.linuxbrew` 和 `~/.linuxbrew` 里，先查 dart-lang tap 的 `dart` formula 和 homebrew-core 的 `dart-sdk` formula（`opt/<formula>/libexec` 及其 Cellar 版本），再查 `flutter` cask 装的 Flutter（`share/flutter`）。
 
 每条结果都带一个说明，指出它是从哪里找到的，因此你能分清它是生效中的 `DART_SDK`、`PATH` 上找到的，还是 mise 装的。vfox 自己安装的内容（位于 `~/.vfox` 或 `$VFOX_HOME` 下）永远不会被报告。重复的路径和重复的版本会被跳过，因此按优先级先匹配到的那条胜出。损坏或删了一半的目录则根本不会出现。
 
