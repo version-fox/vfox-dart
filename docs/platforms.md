@@ -6,11 +6,21 @@ The plugin maps vfox's runtime platform to the naming used by the official Dart 
 
 | OS (`osType`) | x64 (`amd64` → `x64`) | ia32 (`386` → `ia32`) |
 | --- | --- | --- |
-| Linux (`linux`) | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip` |
-| macOS (`darwin` → `macos`) | `dartsdk-macos-x64-release.zip` | `dartsdk-macos-ia32-release.zip` |
-| Windows (`windows`) | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip` |
+| Linux (`linux`) | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) |
+| macOS (`darwin` → `macos`) | `dartsdk-macos-x64-release.zip` | not available: vfox has no 32-bit build for macOS |
+| Windows (`windows`) | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) |
 
-The supported combinations are therefore Linux, macOS and Windows on x64 or ia32. Each download is verified against the sibling `.sha256sum` file. After unpacking, the install root holds `bin/dart`, `bin/dartaotruntime`, and so on, and `EnvKeys` sets `PATH` to that `bin` directory.
+The supported combinations are therefore Linux, macOS and Windows on x64, and Linux and Windows on ia32 for older versions. Each download is verified against the sibling `.sha256sum` file. After unpacking, the install root holds `bin/dart`, `bin/dartaotruntime`, and so on, and `EnvKeys` sets `PATH` to that `bin` directory.
+
+## ia32 only for older versions
+
+The Dart archive has no ia32 SDK for newer releases. On Linux and Windows, the newest versions that have one are stable `3.8.0`, beta `3.9.0-100.2.beta` and dev `3.9.0-138.0.dev`. On ia32, `vfox install dart@stable`, `@beta` and `@dev` therefore fail with `get checksum failed: HTTP 404`, and so does an exact version without an ia32 archive. A version that has one installs:
+
+```bash
+vfox install dart@3.8.0
+```
+
+`vfox search dart` does not filter by architecture, so it also lists the versions that have no ia32 SDK.
 
 ## arm64 is not supported
 

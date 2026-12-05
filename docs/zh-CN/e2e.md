@@ -16,8 +16,8 @@
 | 变量 | 默认值 | 含义 |
 | --- | --- | --- |
 | `VFOX_VERSION` | `latest` | 每个容器里安装的 vfox 版本 |
-| `CHANNEL` | `stable` | 要测试的发布渠道（`stable`、`dev`、`beta`） |
-| `DART_VERSION` | `3.14.0` | 套件安装并校验的确切版本 |
+| `CHANNEL` | `stable` | 在测试名和日志里标记一次运行的渠道名；不改变实际安装的内容 |
+| `DART_VERSION` | `3.14.0` | 套件安装并校验的确切 stable 版本 |
 | `E2E_MAX_JOBS` | `2` | 并行运行的容器数 |
 
 `go test -short ./...` 会跳过容器套件，适合快速本地检查。
@@ -53,7 +53,7 @@ CI 使用 `go test -v -timeout 55m -run TestE2E ./windows`。
 3. `vfox search dart` 能列出版本。
 4. 安装一个固定的确切版本（`DART_VERSION`，默认 3.14.0）。
 5. 运行 `vfox use --global`，然后 `dart --version` 报告该版本。
-6. `PATH` 指向已安装 SDK 的 `bin` 目录。
+6. 在 Linux 上，`PATH` 指向已安装 SDK 的 `bin` 目录。
 7. `vfox current dart` 与使用中的版本一致。
 8. 一个明显不存在的版本会安装失败。
 9. 在 vfox 之外准备一个独立的假 SDK（Linux 上是 `/opt/fake-dart-sdk`，Windows 上是 `C:\fake-dart-sdk`），其中 `version` 文件写的是 `9.9.9`，`bin` 里有 `dart`（Windows 上是 `dart.exe`）。让 `DART_SDK` 指向它，运行 `vfox link --detect -y dart` 会链接到 9.9.9，该版本会出现在 `vfox list dart` 里（在 Linux 上还能从 `PATH` 直接运行）。

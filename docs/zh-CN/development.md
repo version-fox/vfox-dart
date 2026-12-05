@@ -70,7 +70,7 @@ cd tests/e2e && go test -short ./...
 
 ## 发布
 
-维护者在默认分支上从 **Actions → Plugin → Run workflow** 发布，填入不带 `v` 前缀的稳定插件版本号。共享的 [plugin-manifest-action](https://github.com/version-fox/plugin-manifest-action) 会更新 `metadata.lua`、创建版本提交和标签，并在这个仓库里发布 ZIP 和 manifest。不需要本地打标签，也不需要额外的发布令牌；拉取请求只运行检查。如果 `PLUGIN.version` 已经和标签一致，推送版本标签也能发布。如果发布失败，重新运行失败的任务即可续跑。这套流程使用共享的 `@v1` 发布工具版本；更新这个工具本身不会发布本插件。包的约定和首次接入的要求见[共享工作流文档](https://github.com/version-fox/plugin-manifest-action)。发布之后，[vfox-plugins](https://github.com/version-fox/vfox-plugins) 里的 `plugins/dart.json` 会显示新版本。
+维护者在默认分支上从 **Actions → Plugin → Run workflow** 发布，填入不带 `v` 前缀的稳定插件版本号。共享的 [plugin-manifest-action](https://github.com/version-fox/plugin-manifest-action) 会更新 `metadata.lua`、创建版本提交和标签，并在这个仓库里发布 ZIP 和 manifest。不需要本地打标签，也不需要额外的发布令牌；拉取请求只运行检查。如果 `PLUGIN.version` 已经和标签一致，推送版本标签也能发布。如果发布失败，重新运行失败的任务即可续跑。这套流程使用共享的 `@v1` 发布工具版本；更新这个工具本身不会发布本插件。包的约定和失败恢复见[共享工作流文档](https://github.com/version-fox/plugin-manifest-action)。发布之后，等插件注册表的定时同步运行过，[vfox-plugins](https://github.com/version-fox/vfox-plugins) 里的 `plugins/dart.json` 就会显示新版本。
 
 ## 编写文档
 

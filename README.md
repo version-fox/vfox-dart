@@ -51,13 +51,15 @@ See [Using SDKs already on the machine](docs/link.md) for what is searched and h
 
 ## Platforms
 
-The plugin supports x64 and ia32 (32-bit x86) on Linux, macOS and Windows. SDK archives are named after the platform, for example `dartsdk-linux-x64-release.zip`.
+The plugin supports x64 on Linux, macOS and Windows, and ia32 (32-bit x86) on Linux and Windows for older Dart versions only. SDK archives are named after the platform, for example `dartsdk-linux-x64-release.zip`.
 
 | OS | x64 (`amd64` → `x64`) | ia32 (`386` → `ia32`) | arm64 |
 | --- | --- | --- | --- |
-| Linux | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip` | not supported |
-| macOS | `dartsdk-macos-x64-release.zip` | `dartsdk-macos-ia32-release.zip` | not supported |
-| Windows | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip` | not supported |
+| Linux | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`, stable up to 3.8.0 | not supported |
+| macOS | `dartsdk-macos-x64-release.zip` | not available | not supported |
+| Windows | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`, stable up to 3.8.0 | not supported |
+
+Newer Dart releases have no ia32 SDK, so on ia32 `dart@stable`, `dart@beta` and `dart@dev` fail to install; name an older version such as `dart@3.8.0`.
 
 **arm64 is not supported.** On any other architecture the plugin raises an error instead of installing a mismatched SDK. See [platforms.md](docs/platforms.md).
 

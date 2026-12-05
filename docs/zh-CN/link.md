@@ -2,7 +2,7 @@
 
 [中文](link.md) | [English](../link.md)
 
-如果本机已经有 Dart SDK——手工解压的、Flutter 自带的，或者由 Scoop、Homebrew、系统包管理器、asdf、mise 等其他工具安装的——`vfox link --detect dart` 会直接采用它，而不必再下载一份。这需要 vfox 1.1.0 或更高版本（`vfox --version` 查看）；较旧的 vfox 会忽略这个钩子，也不会动那个 SDK。
+如果本机已经有 Dart SDK——手工解压的、Flutter 自带的，或者由 Scoop、Homebrew、系统包管理器、asdf、mise 等其他工具安装的——`vfox link --detect dart` 会直接采用它，而不必再下载一份。无论是用 `--detect` 还是[手动链接](#手动链接)，`vfox link` 都需要 vfox 1.1.0 或更高版本（`vfox --version` 查看）；较旧的 vfox 没有这个命令，也不会加载这个钩子。
 
 ```bash
 vfox link --detect dart
@@ -39,7 +39,7 @@ Dart 没有这样的可选功能：安装 Dart SDK 时绝不会往别的工具�
 
 ## 手动链接
 
-`--detect` 没扫到的地方，可以手工指定目录。它就是 SDK 主目录本身，也就是装着 `version` 文件和 `bin/dart` 的那一层。vfox 会通过 `EnvKeys` 校验这个目录，所以没有 `bin/dart` 的 SDK 无法被链接：
+`--detect` 没扫到的地方，可以手工指定目录。它就是 SDK 主目录本身，也就是装着 `version` 文件和 `bin/dart` 的那一层。vfox 会通过 `EnvKeys` 校验这个目录：它的 `bin` 里必须有可执行命令，否则拒绝链接。vfox 并不专门检查 `dart`，所以请确认你指向的确实是 Dart SDK：
 
 ```bash
 vfox link dart@3.13.0 /path/to/dart-sdk

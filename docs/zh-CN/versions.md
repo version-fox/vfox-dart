@@ -18,13 +18,13 @@ vfox install dart@beta
 
 ```json
 {
-  "date": "2026-11-17",
-  "version": "3.14.1",
-  "revision": "c8a0db5978a68d4037f7e5294ffc79867935c8c2"
+  "date": "2026-12-01",
+  "version": "3.14.2",
+  "revision": "00891b1a251ec6b56a9819c6e2fedad7a9de5372"
 }
 ```
 
-其中 `version` 是安装的值，`date` 是发布日期，`revision` 是上游的修订号。例如，截至 2026-11-18，最新的 stable 是 **3.14.1**，发布于 **2026-11-17**。渠道在安装时才解析，所以以后再次安装 `@stable` 可能会装上更新的版本；安装后的 SDK 以解析出的版本号命名。
+其中 `version` 是安装的值，`date` 是发布日期，`revision` 是上游的修订号。例如，截至 2026-12-05，最新的 stable 是 **3.14.2**，发布于 **2026-12-01**。渠道在安装时才解析，所以以后再次安装 `@stable` 可能会装上更新的版本；安装后的 SDK 以解析出的版本号命名。
 
 ## 确切版本
 
@@ -48,9 +48,9 @@ vfox search dart
 ```
 $ vfox search dart
 Available versions:
-  - 3.15.0-148.0.dev (dev)
+  - 3.15.0-196.0.dev (dev)
   - 3.15.0-118.1.beta (beta)
-  - 3.14.1 (stable)
+  - 3.14.2 (stable)
   ...
 ```
 
