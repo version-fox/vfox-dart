@@ -2,7 +2,7 @@
 
 [中文](zh-CN/link.md) | [English](link.md)
 
-If a Dart SDK is already on the machine — unpacked by hand, bundled with Flutter, or installed by another tool such as Scoop, Homebrew, a system package manager, asdf or mise — `vfox link --detect dart` adopts it instead of downloading another copy. It needs vfox 1.1.0 or later (`vfox --version`); an older vfox ignores the hook and leaves the SDK alone.
+If a Dart SDK is already on the machine — unpacked by hand, bundled with Flutter, or installed by another tool such as Scoop, Homebrew, a system package manager, asdf or mise — `vfox link --detect dart` adopts it instead of downloading another copy. `vfox link`, with `--detect` or [by hand](#linking-by-hand), needs vfox 1.1.0 or later (`vfox --version`); an older vfox has no such command and never loads the hook.
 
 ```bash
 vfox link --detect dart
@@ -39,7 +39,7 @@ Dart has no such opt-in feature: installing a Dart SDK never writes a link into 
 
 ## Linking by hand
 
-Where `--detect` does not look, point at the directory by hand. It is the SDK home itself — the directory holding the `version` file and `bin/dart`. vfox validates the directory through `EnvKeys`, so an SDK without `bin/dart` cannot be linked:
+Where `--detect` does not look, point at the directory by hand. It is the SDK home itself — the directory holding the `version` file and `bin/dart`. vfox validates the directory through `EnvKeys`: its `bin` has to hold a command, or the link is refused. It does not look for `dart` in particular, so make sure you point at a Dart SDK:
 
 ```bash
 vfox link dart@3.13.0 /path/to/dart-sdk

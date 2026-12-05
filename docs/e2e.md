@@ -16,8 +16,8 @@ The Go module in `tests/e2e` uses only the standard library, so there are no thi
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `VFOX_VERSION` | `latest` | vfox release to install in each container |
-| `CHANNEL` | `stable` | release channel to exercise (`stable`, `dev`, `beta`) |
-| `DART_VERSION` | `3.14.0` | exact version the suite installs and verifies |
+| `CHANNEL` | `stable` | channel name that labels a run in test names and logs; it does not change what is installed |
+| `DART_VERSION` | `3.14.0` | exact stable version the suite installs and verifies |
 | `E2E_MAX_JOBS` | `2` | containers to run in parallel |
 
 `go test -short ./...` skips the container suites; use it for a quick local check.
@@ -53,7 +53,7 @@ Each combination runs the same flow:
 3. `vfox search dart` lists versions.
 4. A pinned exact version (`DART_VERSION`, default 3.14.0) installs.
 5. `vfox use --global` is run and `dart --version` reports that version.
-6. `PATH` points at the installed SDK's `bin` directory.
+6. On Linux, `PATH` points at the installed SDK's `bin` directory.
 7. `vfox current dart` matches the version in use.
 8. An obviously missing version fails to install.
 9. A standalone fake SDK outside vfox (`/opt/fake-dart-sdk` on Linux, `C:\fake-dart-sdk` on Windows) has a `version` file of `9.9.9` and a `bin/dart` (`dart.exe` on Windows). With `DART_SDK` pointing at it, `vfox link --detect -y dart` links version 9.9.9, which then shows up in `vfox list dart` (and runs from `PATH` on Linux).

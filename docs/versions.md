@@ -18,13 +18,13 @@ vfox install dart@beta
 
 ```json
 {
-  "date": "2026-11-17",
-  "version": "3.14.1",
-  "revision": "c8a0db5978a68d4037f7e5294ffc79867935c8c2"
+  "date": "2026-12-01",
+  "version": "3.14.2",
+  "revision": "00891b1a251ec6b56a9819c6e2fedad7a9de5372"
 }
 ```
 
-`version` is the value installed; `date` is the release date and `revision` the upstream revision. For example, as of 2026-11-18 the latest stable is **3.14.1**, released **2026-11-17**. A channel is resolved at install time, so installing `@stable` again later can pick up a newer version; the SDK is then stored under that resolved version number.
+`version` is the value installed; `date` is the release date and `revision` the upstream revision. For example, as of 2026-12-05 the latest stable is **3.14.2**, released **2026-12-01**. A channel is resolved at install time, so installing `@stable` again later can pick up a newer version; the SDK is then stored under that resolved version number.
 
 ## Exact versions
 
@@ -48,9 +48,9 @@ vfox search dart
 ```
 $ vfox search dart
 Available versions:
-  - 3.15.0-148.0.dev (dev)
+  - 3.15.0-196.0.dev (dev)
   - 3.15.0-118.1.beta (beta)
-  - 3.14.1 (stable)
+  - 3.14.2 (stable)
   ...
 ```
 
