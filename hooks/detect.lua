@@ -231,5 +231,26 @@ function PLUGIN:Detect(ctx)
     addChildren("/opt/homebrew/Cellar/dart", "installed by Homebrew")
     addChildren("/usr/local/Cellar/dart", "installed by Homebrew")
     addChildren("/opt", "found in /opt", "^dart")
+    -- Homebrew's other places come last, so that a version found above stays reported from there: the
+    -- formulae of every prefix, on macOS and on Linux (dart of the dart-lang tap, dart-sdk of
+    -- homebrew-core), and the Dart of the flutter cask, which keeps Flutter in share/flutter of its
+    -- prefix. HOMEBREW_PREFIX, which `brew shellenv` sets, names a prefix of its own.
+    local prefixes = { "/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew" }
+    if home ~= "" then
+        prefixes[#prefixes + 1] = home .. "/.linuxbrew"
+    end
+    local brew = (os.getenv("HOMEBREW_PREFIX") or ""):gsub("/+$", "")
+    if brew ~= "" then
+        table.insert(prefixes, 1, brew)
+    end
+    for _, prefix in ipairs(prefixes) do
+        for _, formula in ipairs({ "dart", "dart-sdk" }) do
+            addOne(prefix .. "/opt/" .. formula .. "/libexec", "installed by Homebrew")
+            addChildren(prefix .. "/Cellar/" .. formula, "installed by Homebrew")
+        end
+    end
+    for _, prefix in ipairs(prefixes) do
+        addFlutter(prefix .. "/share/flutter", "bundled with Flutter (Homebrew)")
+    end
     return found
 end

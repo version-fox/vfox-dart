@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it.
 
+## Unreleased
+
+- `vfox link --detect dart` finds more of what Homebrew installs, on macOS and on Linux, also below `HOMEBREW_PREFIX`: the Dart that comes with a Flutter of the `flutter` cask, the `dart-sdk` formula of homebrew-core and, on Linux, the `dart` formula of the dart-lang tap. Of these, release 0.1.3 finds only the `dart` formula, in `/opt/homebrew` and `/usr/local`.
+
 ## 0.1.3 (2026-11-18)
 
 - The channel version list is read to its last page. Before, a version listed after the first 1000 entries of a channel was silently missing from `vfox search` and `vfox install`. In practice, no version was missing.
