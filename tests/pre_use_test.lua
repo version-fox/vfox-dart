@@ -39,6 +39,9 @@ assert(selectVersion("beta", { ["3.15.0-beta.1"] = {} }) == "3.15.0-beta.1")
 
 for _, channel in ipairs({ "stable", "dev", "beta" }) do
     assert(selectVersion(channel, {}) == nil)
+    mixed[channel] = {}
+    assert(selectVersion(channel, mixed) == nil, "leave the link named " .. channel .. " to vfox")
+    mixed[channel] = nil
 end
 assert(selectVersion("stable", { ["3.15.0-118.1.beta"] = {} }) == nil)
 assert(selectVersion("dev", { ["3.14.2"] = {} }) == nil)

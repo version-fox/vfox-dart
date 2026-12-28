@@ -35,8 +35,14 @@ function PLUGIN:PreUse(ctx)
         return nil
     end
 
+    -- A link can have the same name as a channel. Let vfox match it first.
+    local installed = ctx.installedSdks or {}
+    if installed[channel] then
+        return nil
+    end
+
     local best
-    for version in pairs(ctx.installedSdks or {}) do
+    for version in pairs(installed) do
         if channelOf(version) == channel and (not best or util:compareVersions(version, best) > 0) then
             best = version
         end
