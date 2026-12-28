@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it.
 
+## Unreleased
+
+- `vfox use dart@stable`, `vfox use dart@beta` and `vfox use dart@dev` now select the newest installed SDK on the requested channel. If none is installed, use `vfox install` with the same channel first.
+
 ## 0.1.4 (2026-12-05)
 
 - `vfox link --detect dart` finds more of what Homebrew installs, on macOS and on Linux, also below `HOMEBREW_PREFIX`: the Dart that comes with a Flutter of the `flutter` cask, the `dart-sdk` formula of homebrew-core and, on Linux, the `dart` formula of the dart-lang tap. Before, of these only the `dart` formula was found, in `/opt/homebrew` and `/usr/local`.

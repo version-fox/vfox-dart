@@ -28,6 +28,7 @@ local mixed = {
     ["3.15.0-118.2.beta"] = {},
     ["3.15.0-118.10.beta"] = {},
     ["3.16.0-rc.1"] = {},
+    ["3.16.0-edge"] = {},
 }
 
 assert(selectVersion("stable", mixed) == "3.14.2", "stable must skip pre-releases")
