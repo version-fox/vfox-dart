@@ -52,7 +52,7 @@ CI 使用 `go test -v -timeout 55m -run TestE2E ./windows`。
 2. `vfox info dart` 打印的 Notes 里有指向 README 的链接。
 3. `vfox search dart` 能列出版本。
 4. 安装一个固定的确切版本（`DART_VERSION`，默认 3.14.0）。
-5. 运行 `vfox use --global`，然后 `dart --version` 报告该版本。
+5. 运行 `vfox use --global`，先按确切版本选择 SDK，再用 `dart@stable` 选择。`dart --version` 报告固定的版本。
 6. 在 Linux 上，`PATH` 指向已安装 SDK 的 `bin` 目录。
 7. `vfox current dart` 与使用中的版本一致。
 8. 一个明显不存在的版本会安装失败。

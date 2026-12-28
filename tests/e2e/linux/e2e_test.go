@@ -188,6 +188,8 @@ func useAndVerify(t *testing.T, container, version string) {
 	t.Helper()
 	execOK(t, container, activated("vfox use --global dart@"+shQuote(version)))
 
+	// The pinned SDK is the only installed stable release.
+	execOK(t, container, activated("vfox use --global dart@stable"))
 	out := execOK(t, container, activated("dart --version"))
 	common.Contains(t, out, version, "dart --version")
 	common.Contains(t, out, "(stable)", "dart --version channel")

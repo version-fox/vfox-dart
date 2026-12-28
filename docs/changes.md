@@ -6,6 +6,7 @@ What changed in each release, as a user notices it.
 
 ## Unreleased
 
+- `vfox use dart@stable`, `vfox use dart@beta` and `vfox use dart@dev` now select the newest installed SDK on the requested channel. If none is installed, use `vfox install` with the same channel first.
 - `vfox link --detect dart` now skips the Flutter root and links the bundled Dart SDK under its own version. Previously, Flutter 3.35 and earlier could appear as a second Dart SDK and hide a standalone Dart release with the same version number ([#13](https://github.com/version-fox/vfox-dart/issues/13)).
 
 ## 0.1.4 (2026-12-05)

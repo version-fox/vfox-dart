@@ -65,7 +65,7 @@ Newer Dart releases have no ia32 SDK, so on ia32 `dart@stable`, `dart@beta` and 
 
 ## How it works
 
-The plugin reads version listings from the official Dart SDK archive on Google Cloud Storage. `Available` lists versions from the `stable`, `dev` and `beta` channels; `PreInstall` resolves a channel to its latest version (from `latest/VERSION`) or matches an exact version, then returns the SDK ZIP URL and its SHA-256 checksum from the archive's `.sha256sum` file; `EnvKeys` puts `<install-root>/bin` on `PATH`. `Detect` finds Dart SDKs already on the machine for `vfox link --detect dart` (vfox 1.1.0+). `PostInstall` and `PreUse` do nothing. There is no legacy-file parsing or mirror support. See [development.md](docs/development.md).
+The plugin reads version listings from the official Dart SDK archive on Google Cloud Storage. `Available` lists versions from the `stable`, `dev` and `beta` channels; `PreInstall` resolves a channel to its latest version (from `latest/VERSION`) or matches an exact version, then returns the SDK ZIP URL and its SHA-256 checksum from the archive's `.sha256sum` file; `EnvKeys` puts `<install-root>/bin` on `PATH`. `Detect` finds Dart SDKs already on the machine for `vfox link --detect dart` (vfox 1.1.0+). `PreUse` selects the newest installed version of a requested channel. `PostInstall` does nothing. There is no legacy-file parsing or mirror support. See [development.md](docs/development.md).
 
 ## Documentation
 

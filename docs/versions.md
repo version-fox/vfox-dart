@@ -6,7 +6,7 @@ The part after `dart@` in `vfox install` and `vfox use` is either a release chan
 
 ## Channels
 
-There are three release channels: `stable`, `dev` and `beta`. A channel name resolves to the newest version published on that channel:
+There are three release channels: `stable`, `dev` and `beta`. `vfox install` downloads the newest version published on the requested channel.
 
 ```bash
 vfox install dart@stable
@@ -24,7 +24,11 @@ vfox install dart@beta
 }
 ```
 
-`version` is the value installed; `date` is the release date and `revision` the upstream revision. For example, as of 2026-12-05 the latest stable is **3.14.2**, released **2026-12-01**. A channel is resolved at install time, so installing `@stable` again later can pick up a newer version; the SDK is then stored under that resolved version number.
+`version` is the value installed; `date` is the release date and `revision` the upstream revision. For example, as of 2026-12-05 the latest stable is **3.14.2**, released **2026-12-01**. The SDK is stored under the resolved version number. Installing `@stable` again later can pick up a newer version.
+
+`vfox use --global dart@stable` selects the newest stable SDK already installed. In vfox 1.1.1, `vfox exec dart@stable -- dart --version` also uses that SDK, even if a newer release is available online. The same applies to `@dev` and `@beta`. If the requested channel has no installed SDK, run `vfox install` for that channel first.
+
+A link with the exact channel name takes precedence. For example, after `vfox link dart@stable <path>`, both commands use the linked SDK. vfox does not include copies made with `vfox install --as` in the list passed to this hook. Give copies a distinct name such as `--as my-stable` so that `vfox use` can select them unambiguously.
 
 ## Exact versions
 

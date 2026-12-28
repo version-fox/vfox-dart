@@ -9,7 +9,7 @@ metadata.lua                    插件名、版本、主页、manifest 地址
 hooks/available.lua             vfox search：列出三个渠道的版本
 hooks/pre_install.lua           vfox install：解析渠道或确切版本，返回地址 + sha256
 hooks/post_install.lua          空操作
-hooks/pre_use.lua               空操作
+hooks/pre_use.lua               按渠道选择已安装的版本
 hooks/env_keys.lua              PATH = <安装根目录>/bin
 hooks/detect.lua                vfox link --detect dart：列出本机已有的 Dart SDK
 lib/util.lua                    归档地址、版本列表、校验和提取、平台映射
@@ -37,12 +37,12 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 | `vfox link --detect dart` | `Detect` 列出本机已有的 Dart SDK |
 | `vfox install dart@stable`（`@dev`、`@beta`） | `PreInstall` 读取 `latest/VERSION`，返回解析出的版本对应的地址和 sha256；vfox 下载解压后调用 `PostInstall`（空操作） |
 | `vfox install dart@3.14.0` | `PreInstall` 在 `Available` 里找到这个确切版本，返回其地址和 sha256；vfox 下载解压并调用 `PostInstall` |
-| `vfox use --global dart@stable`（或任意版本） | `PreUse`（空操作）；`EnvKeys` 提供 `PATH` |
+| `vfox use --global dart@stable`（或任意版本） | `PreUse` 在本机解析渠道名，`EnvKeys` 提供 `PATH` |
 | `vfox uninstall dart@3.14.0` | vfox 移除该安装；没有自定义的卸载钩子 |
 
 ## 约定
 
-- **渠道别名解析。** 对 `stable`、`dev` 和 `beta`，`PreInstall` 读取 `channels/<channel>/release/latest/VERSION`，这是一个含 `date`、`version` 和 `revision` 三个字段的 JSON 对象，其中 `version` 作为安装的版本。渠道在安装时才解析。
+- **渠道别名解析。** 对 `stable`、`dev` 和 `beta`，`PreInstall` 读取 `channels/<channel>/release/latest/VERSION`，这是一个含 `date`、`version` 和 `revision` 三个字段的 JSON 对象，其中 `version` 作为安装的版本。`PreUse` 用 `util:compareVersions` 比较指定渠道中已安装的版本。版本前缀等其他输入仍由 vfox 匹配。
 - **列表读取。** `Available` 会读取每个渠道 `channels/<channel>/release/` 列表的每一页，跟随 `nextPageToken`（归档每页最多返回 1000 个前缀），并按版本优先级排序。任何一次请求出现 HTTP 或传输错误都会让命令失败，绝不返回残缺的列表。
 - **确切版本。** 确切版本必须出现在 `Available` 从三个渠道的 `channels/<channel>/release/` 前缀收集到的列表里，否则安装失败。安装后的名字就是这个确切版本。
 - **下载与校验。** SDK 是归档里的 `dartsdk-<os>-<arch>-release.zip`，用同名的 `.sha256sum` 文件校验。ZIP 里只有一个顶层 `dart-sdk/` 目录，vfox 会去掉它，所以安装根目录里是 `bin/dart`、`bin/dartaotruntime` 等。
