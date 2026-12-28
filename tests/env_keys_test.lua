@@ -12,7 +12,7 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
--- Offline test for EnvKeys, PostInstall and PreUse. Dart's SDK layout is the
+-- Offline test for EnvKeys and PostInstall. Dart's SDK layout is the
 -- same on every platform: vfox strips the archive's single dart-sdk folder,
 -- so the install root holds bin/dart and PATH is the only variable needed.
 
@@ -28,9 +28,6 @@ for _, path in ipairs({ "/sdks/dart-3.14.0", "C:\\sdks\\dart-3.14.0" }) do
     cases = cases + 1
 end
 
--- These hooks are intentionally no-ops: they must not fail or change the
--- install when called.
 assert(plugin:PostInstall({}) == nil, "PostInstall must do nothing")
-assert(plugin:PreUse({}) == nil, "PreUse must do nothing")
 
-print("PASS: EnvKeys sets only PATH (" .. cases .. " layouts); PostInstall and PreUse are no-ops")
+print("PASS: EnvKeys sets only PATH (" .. cases .. " layouts); PostInstall is a no-op")

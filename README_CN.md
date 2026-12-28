@@ -65,7 +65,7 @@ vfox link --detect dart
 
 ## 工作原理
 
-插件从 Google Cloud Storage 上的 Dart SDK 官方归档读取版本列表。`Available` 列出 `stable`、`dev` 和 `beta` 三个渠道的版本；`PreInstall` 把渠道名解析成最新版本（读取 `latest/VERSION`），或者匹配一个确切版本，然后返回 SDK 的 ZIP 地址和从归档里 `.sha256sum` 文件取出的 SHA-256 校验和；`EnvKeys` 把 `<安装根目录>/bin` 加到 `PATH` 上。`Detect` 为 `vfox link --detect dart` 查找本机已有的 Dart SDK（需要 vfox 1.1.0 或更高版本）。`PostInstall` 和 `PreUse` 目前什么都不做。插件不解析旧版配置文件，也不使用镜像。详见 [docs/zh-CN/development.md](docs/zh-CN/development.md)。
+插件从 Google Cloud Storage 上的 Dart SDK 官方归档读取版本列表。`Available` 列出 `stable`、`dev` 和 `beta` 三个渠道的版本；`PreInstall` 把渠道名解析成最新版本（读取 `latest/VERSION`），或者匹配一个确切版本，然后返回 SDK 的 ZIP 地址和从归档里 `.sha256sum` 文件取出的 SHA-256 校验和；`EnvKeys` 把 `<安装根目录>/bin` 加到 `PATH` 上。`Detect` 为 `vfox link --detect dart` 查找本机已有的 Dart SDK（需要 vfox 1.1.0 或更高版本）。`PreUse` 选择指定渠道中已安装的最新版本。`PostInstall` 为空操作。插件不解析旧版配置文件，也不使用镜像。详见 [docs/zh-CN/development.md](docs/zh-CN/development.md)。
 
 ## 文档
 
