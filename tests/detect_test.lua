@@ -166,6 +166,15 @@ for key in pairs(found) do
 end
 assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with ls")
 
+-- Either Dart variable can be the only hint that Flutter is installed.
+for _, name in ipairs({ "DART_SDK", "DART_HOME" }) do
+    fakeEnv = { PATH = "", DART_SDK = "", DART_HOME = "", FLUTTER_HOME = "" }
+    fakeEnv[name] = "/fake/flutter/"
+    local bundled = detect()
+    expect(bundled, "3.9.2", "/fake/flutter/bin/cache/dart-sdk")
+    assert(bundled["3.35.7\0/fake/flutter"] == nil)
+end
+
 -- Windows: dart.exe is required, a PATH entry in a scoop app is stripped of
 -- its bin, and the Unix fixtures (bin/dart, no .exe) are not reported.
 seenCommands = {}
@@ -200,6 +209,9 @@ for _, command in ipairs(seenCommands) do
     end
 end
 assert(sawDir, "windows must list directories with dir /b")
+
+fakeEnv = { PATH = "", DART_SDK = "", DART_HOME = "C:\\fake\\flutter", FLUTTER_HOME = "" }
+expect(detect(), "3.0.5", "C:/fake/flutter/bin/cache/dart-sdk")
 
 -- Homebrew's flutter cask: the Dart of the Flutter in share/flutter of the prefix, also below
 -- HOMEBREW_PREFIX, on Linux and on macOS.

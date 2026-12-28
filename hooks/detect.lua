@@ -171,8 +171,11 @@ function PLUGIN:Detect(ctx)
     end
 
     -- The SDK selected in the environment, if any.
-    addOne(os.getenv("DART_SDK"), "active DART_SDK from the environment")
-    addOne(os.getenv("DART_HOME"), "active DART_HOME from the environment")
+    for _, name in ipairs({ "DART_SDK", "DART_HOME" }) do
+        local root = os.getenv(name)
+        addOne(root, "active " .. name .. " from the environment")
+        addFlutter(root, "bundled with Flutter (" .. name .. ")")
+    end
     addFlutter(os.getenv("FLUTTER_HOME"), "bundled with Flutter (FLUTTER_HOME)")
 
     -- PATH entries catch hand-unpacked SDKs, whose bin holds dart, and
