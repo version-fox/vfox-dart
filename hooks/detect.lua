@@ -209,11 +209,29 @@ function PLUGIN:Detect(ctx)
     if onWindows() then
         local localAppData = os.getenv("LOCALAPPDATA") or ""
         addChildren(localAppData .. "/mise/installs/dart", "installed by mise")
-        if home ~= "" then
-            addOne(home .. "/scoop/apps/dart-sdk/current", "installed by Scoop")
+        local scoop = os.getenv("SCOOP") or ""
+        if scoop == "" then
+            local profile = os.getenv("USERPROFILE") or ""
+            if profile == "" then
+                profile = home
+            end
+            if profile ~= "" then
+                scoop = profile:gsub("[/\\]+$", "") .. "/scoop"
+            end
+        end
+        if scoop ~= "" then
+            local app = scoop:gsub("[/\\]+$", "") .. "/apps/dart"
+            -- A link to current can silently change versions on a Scoop upgrade.
+            addChildren(app, "installed by Scoop", "^%d")
+            addOne(app .. "/current", "installed by Scoop")
         end
         addChildren((os.getenv("ProgramFiles") or "") .. "/Dart", "system Dart SDK")
-        addChildren((os.getenv("ProgramData") or "") .. "/chocolatey/lib/dart-sdk/tools", "installed by Chocolatey")
+        local tools = os.getenv("ChocolateyToolsLocation") or ""
+        if tools == "" then
+            local drive = os.getenv("SystemDrive") or ""
+            tools = (drive ~= "" and drive or "C:") .. "/tools"
+        end
+        addOne(tools:gsub("[/\\]+$", "") .. "/dart-sdk", "installed by Chocolatey")
         return found
     end
 

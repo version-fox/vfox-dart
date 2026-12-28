@@ -271,4 +271,43 @@ assert(
     "the cask's Dart must not take over a version of the formula"
 )
 
-print("PASS: Detect found the active SDK, PATH, Flutter, asdf, mise and Homebrew's formulae and Flutter")
+-- Neither package manager needs to put Dart on PATH. Prefer the versioned
+-- directory even when Scoop's current junction is listed first.
+files = {}
+dirs = {}
+RUNTIME.osType = "windows"
+fakeEnv = {
+    HOME = "",
+    USERPROFILE = "C:\\fake\\home",
+    PATH = "C:\\Windows",
+    DART_SDK = "",
+    DART_HOME = "",
+    FLUTTER_HOME = "",
+    SCOOP = "",
+    ChocolateyToolsLocation = "",
+    SystemDrive = "C:",
+    LOCALAPPDATA = "",
+    ASDF_DATA_DIR = "",
+    MISE_DATA_DIR = "",
+}
+local app = "C:/fake/home/scoop/apps/dart"
+addSdk(app .. "/current", "3.14.4", { "dart.exe" })
+addSdk(app .. "/3.14.4", "3.14.4", { "dart.exe" })
+addSdk(app .. "/3.13.3", "3.13.3", { "dart.exe" })
+addSdk("C:/tools/dart-sdk", "3.14.5", { "dart.exe" })
+local packages = detect()
+expect(packages, "3.14.4", app .. "/3.14.4")
+expect(packages, "3.13.3", app .. "/3.13.3")
+expect(packages, "3.14.5", "C:/tools/dart-sdk")
+assert(not packages["3.14.4\0" .. app .. "/current"])
+
+fakeEnv.SCOOP = "D:\\My Apps\\"
+fakeEnv.ChocolateyToolsLocation = "D:\\My Tools\\"
+addSdk("D:/My Apps/apps/dart/current", "3.12.1", { "dart.exe" })
+addSdk("D:/My Tools/dart-sdk", "3.12.2", { "dart.exe" })
+local relocated = detect()
+expect(relocated, "3.12.1", "D:/My Apps/apps/dart/current")
+expect(relocated, "3.12.2", "D:/My Tools/dart-sdk")
+assert(not relocated["3.14.5\0C:/tools/dart-sdk"])
+
+print("PASS: Detect found the active SDK, PATH, Flutter, asdf, mise, Homebrew, Scoop and Chocolatey")

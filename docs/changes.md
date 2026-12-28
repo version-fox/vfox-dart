@@ -6,6 +6,7 @@ What changed in each release, as a user notices it.
 
 ## Unreleased
 
+- On Windows, `vfox link --detect dart` now finds Dart installed by Scoop or Chocolatey even when Dart is absent from `PATH`.
 - `vfox use dart@stable`, `vfox use dart@beta` and `vfox use dart@dev` now select the newest installed SDK on the requested channel. If none is installed, use `vfox install` with the same channel first.
 
 ## 0.1.4 (2026-12-05)

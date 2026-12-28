@@ -6,6 +6,7 @@
 
 ## 未发布
 
+- Windows 上，即使 Dart 不在 `PATH` 中，`vfox link --detect dart` 也能找到通过 Scoop 或 Chocolatey 安装的 Dart。
 - `vfox use dart@stable`、`vfox use dart@beta` 和 `vfox use dart@dev` 现在会在已安装的 SDK 中选取指定渠道的最新版本。如果本机没有该渠道的 SDK，请先用 `vfox install` 安装同一渠道的版本。
 
 ## 0.1.4（2026-12-05）
