@@ -52,7 +52,7 @@ Each combination runs the same flow:
 2. `vfox info dart` prints notes that link to the README.
 3. `vfox search dart` lists versions.
 4. A pinned exact version (`DART_VERSION`, default 3.14.0) installs.
-5. `vfox use --global` is run and `dart --version` reports that version.
+5. `vfox use --global` selects the SDK by version and then by `dart@stable`. `dart --version` reports the pinned version.
 6. On Linux, `PATH` points at the installed SDK's `bin` directory.
 7. `vfox current dart` matches the version in use.
 8. An obviously missing version fails to install.

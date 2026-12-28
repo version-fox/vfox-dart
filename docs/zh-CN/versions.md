@@ -6,7 +6,7 @@
 
 ## 渠道
 
-共有三个发布渠道：`stable`、`dev` 和 `beta`。写渠道名会解析成该渠道上发布的最新版本：
+共有三个发布渠道：`stable`、`dev` 和 `beta`。`vfox install` 下载该渠道上发布的最新版本。
 
 ```bash
 vfox install dart@stable
@@ -24,7 +24,9 @@ vfox install dart@beta
 }
 ```
 
-其中 `version` 是安装的值，`date` 是发布日期，`revision` 是上游的修订号。例如，截至 2026-12-05，最新的 stable 是 **3.14.2**，发布于 **2026-12-01**。渠道在安装时才解析，所以以后再次安装 `@stable` 可能会装上更新的版本；安装后的 SDK 以解析出的版本号命名。
+其中 `version` 是安装的值，`date` 是发布日期，`revision` 是上游的修订号。例如，截至 2026-12-05，最新的 stable 是 **3.14.2**，发布于 **2026-12-01**。安装后的 SDK 以解析出的版本号命名，以后再次安装 `@stable` 可能会装上更新的版本。
+
+`vfox use --global dart@stable` 选择本机已安装的最新 stable 版本。`@dev` 和 `@beta` 的选择方式相同。如果本机没有指定渠道的 SDK，请先用 `vfox install` 安装。
 
 ## 确切版本
 

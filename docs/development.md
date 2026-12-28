@@ -9,7 +9,7 @@ metadata.lua                    plugin name, version, homepage, manifest URL
 hooks/available.lua             vfox search: list versions from all three channels
 hooks/pre_install.lua           vfox install: resolve a channel or exact version, return URL + sha256
 hooks/post_install.lua          no-op
-hooks/pre_use.lua               no-op
+hooks/pre_use.lua               select an installed version by channel
 hooks/env_keys.lua              PATH = <install-root>/bin
 hooks/detect.lua                vfox link --detect dart: list Dart SDKs already on the machine
 lib/util.lua                    archive URLs, channel listing, checksum extraction, platform mapping
@@ -37,12 +37,12 @@ The plugin has a single upstream for installs: the official Dart SDK archive on 
 | `vfox link --detect dart` | `Detect` lists Dart SDKs already on the machine |
 | `vfox install dart@stable` (`@dev`, `@beta`) | `PreInstall` reads `latest/VERSION`, returns the resolved version's URL and sha256; vfox downloads and unpacks, then calls `PostInstall` (no-op) |
 | `vfox install dart@3.14.0` | `PreInstall` finds the exact version in `Available`, returns its URL and sha256; vfox downloads, unpacks and calls `PostInstall` |
-| `vfox use --global dart@stable` (or any version) | `PreUse` (no-op); `EnvKeys` provides `PATH` |
+| `vfox use --global dart@stable` (or any version) | `PreUse` resolves channels locally, then `EnvKeys` provides `PATH` |
 | `vfox uninstall dart@3.14.0` | vfox removes the install; there is no custom uninstall hook |
 
 ## Contracts
 
-- **Channel alias resolution.** For `stable`, `dev` and `beta`, `PreInstall` fetches `channels/<channel>/release/latest/VERSION`, a JSON object with `date`, `version` and `revision`, and uses `version` as the installed version. A channel is resolved at install time.
+- **Channel alias resolution.** For `stable`, `dev` and `beta`, `PreInstall` fetches `channels/<channel>/release/latest/VERSION`, a JSON object with `date`, `version` and `revision`, and uses `version` as the installed version. `PreUse` compares installed versions from the requested channel with `util:compareVersions`. Other names, including version prefixes, go through vfox’s usual matching.
 - **Listing.** `Available` reads every page of each channel's `channels/<channel>/release/` listing, following `nextPageToken` (the archive returns at most 1000 prefixes per page), and sorts the versions by precedence. An HTTP or transport error on any request fails the command; it never returns a partial list.
 - **Exact versions.** An exact version must appear in the list `Available` builds from the `channels/<channel>/release/` prefixes of all three channels; otherwise the install fails. The installed name is that exact version.
 - **Download and checksum.** The SDK is `dartsdk-<os>-<arch>-release.zip` from the official archive, verified against the sibling `.sha256sum` file. The ZIP contains one top-level `dart-sdk/` directory, which vfox strips, so the install root holds `bin/dart`, `bin/dartaotruntime`, and so on.
