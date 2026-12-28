@@ -130,7 +130,9 @@ files = {}
 dirs = {}
 addSdk("/fake/active", "3.13.0", { "dart" })
 addSdk("/fake/manual", "3.12.0", { "dart" })
-addSdk("/fake/flutter/bin/cache/dart-sdk", "3.11.0", { "dart" })
+-- Flutter 3.35 still has its own version file and a dart launcher at the root.
+addSdk("/fake/flutter", "3.35.7", { "dart", "flutter" })
+addSdk("/fake/flutter/bin/cache/dart-sdk", "3.9.2", { "dart" })
 addSdk("/fake/asdf/installs/dart/3.10.0", "3.10.0", { "dart" })
 addSdk("/fake/mise/installs/dart/3.9.0", "3.9.0", { "dart" })
 addSdk("/fake/.vfox/sdks/dart", "3.8.0", { "dart" })
@@ -153,7 +155,8 @@ fakeEnv = {
 local found = detect()
 expect(found, "3.13.0", "/fake/active")
 expect(found, "3.12.0", "/fake/manual")
-expect(found, "3.11.0", "/fake/flutter/bin/cache/dart-sdk")
+expect(found, "3.9.2", "/fake/flutter/bin/cache/dart-sdk")
+assert(found["3.35.7\0/fake/flutter"] == nil, "a Flutter version is not a Dart version")
 expect(found, "3.10.0", "/fake/asdf/installs/dart/3.10.0")
 expect(found, "3.9.0", "/fake/mise/installs/dart/3.9.0")
 assert(found["3.8.0\0/fake/.vfox/sdks/dart"] == nil, "a vfox-managed SDK must not be reported")
@@ -170,7 +173,7 @@ RUNTIME.osType = "windows"
 fakeEnv = {
     USERPROFILE = "C:\\fake\\home",
     DART_SDK = "C:\\fake\\active",
-    PATH = "C:\\fake\\scoop\\apps\\dart-sdk\\current\\bin;C:\\Windows",
+    PATH = "C:\\fake\\flutter\\bin;C:\\fake\\dart\\bin;C:\\fake\\scoop\\apps\\dart-sdk\\current\\bin;C:\\Windows",
     LOCALAPPDATA = "C:\\fake\\appdata",
     ASDF_DATA_DIR = "C:\\fake\\asdf",
     MISE_DATA_DIR = "C:\\fake\\mise",
@@ -179,7 +182,13 @@ addSdk("C:\\fake\\active", "3.6.0", { "dart.exe" })
 addSdk("C:\\fake\\scoop\\apps\\dart-sdk\\current", "3.5.0", { "dart.exe" })
 addSdk("C:\\fake\\appdata\\mise\\installs\\dart\\3.4.0", "3.4.0", { "dart.exe" })
 dirs["C:/fake/appdata/mise/installs/dart"] = { "3.4.0" }
+-- A Flutter release must not hide a standalone Dart SDK with the same version number.
+addSdk("C:/fake/flutter", "3.10.5", { "dart.bat", "flutter.bat" })
+addSdk("C:/fake/flutter/bin/cache/dart-sdk", "3.0.5", { "dart.exe" })
+addSdk("C:/fake/dart", "3.10.5", { "dart.exe" })
 local winFound = detect()
+expect(winFound, "3.0.5", "C:/fake/flutter/bin/cache/dart-sdk")
+expect(winFound, "3.10.5", "C:/fake/dart")
 expect(winFound, "3.6.0", "C:\\fake\\active")
 expect(winFound, "3.5.0", "C:\\fake\\scoop\\apps\\dart-sdk\\current")
 expect(winFound, "3.4.0", "C:\\fake\\appdata\\mise\\installs\\dart\\3.4.0")

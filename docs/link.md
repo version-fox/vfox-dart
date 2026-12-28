@@ -18,7 +18,7 @@ Afterwards `vfox use dart@...` works as usual, and `vfox list dart` marks linked
 
 ## What it finds
 
-A directory counts as a Dart SDK home when its `version` file names a linkable version and its `bin` holds a `dart` executable (`dart.exe`, `dart.bat` or `dart.cmd` on Windows). The hook also recognises nested `dart-sdk` and `libexec` layouts, which is how asdf/mise entries and Homebrew kegs are covered. It looks in:
+A Dart SDK home needs a `version` file with a linkable version and a `dart` executable in `bin` (`dart.exe`, `dart.bat` or `dart.cmd` on Windows). A directory with `bin/flutter` or `bin/flutter.bat` is a Flutter root. The hook skips that root and checks the bundled SDK separately. It also recognises nested `dart-sdk` and `libexec` layouts, which is how asdf/mise entries and Homebrew kegs are covered. It looks in:
 
 - The `DART_SDK` and `DART_HOME` environment variables.
 - Flutter's bundled SDK (`FLUTTER_HOME/bin/cache/dart-sdk`), plus Flutter roots found on `PATH` (`.../bin/cache/dart-sdk`).

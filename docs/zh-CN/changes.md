@@ -4,6 +4,10 @@
 
 按发布版本列出用户能感受到的变化。
 
+## 未发布
+
+- `vfox link --detect dart` 现在会跳过 Flutter 根目录，按 Dart 的版本号链接 Flutter 自带的 SDK。以前，Flutter 3.35 及更早版本可能会被当成另一份 Dart SDK，导致版本号与 Flutter 相同的独立 Dart SDK 无法被发现（[#13](https://github.com/version-fox/vfox-dart/issues/13)）。
+
 ## 0.1.4（2026-12-05）
 
 - `vfox link --detect dart` 能找到更多 Homebrew 装的 Dart，macOS 和 Linux 上都可以，`HOMEBREW_PREFIX` 下的也能找到：`flutter` cask 装的 Flutter 自带的 Dart、homebrew-core 的 `dart-sdk` formula，以及 Linux 上 dart-lang tap 的 `dart` formula。以前这些里面只能找到 `/opt/homebrew` 和 `/usr/local` 里的 `dart` formula。

@@ -4,6 +4,10 @@
 
 What changed in each release, as a user notices it.
 
+## Unreleased
+
+- `vfox link --detect dart` now skips the Flutter root and links the bundled Dart SDK under its own version. Previously, Flutter 3.35 and earlier could appear as a second Dart SDK and hide a standalone Dart release with the same version number ([#13](https://github.com/version-fox/vfox-dart/issues/13)).
+
 ## 0.1.4 (2026-12-05)
 
 - `vfox link --detect dart` finds more of what Homebrew installs, on macOS and on Linux, also below `HOMEBREW_PREFIX`: the Dart that comes with a Flutter of the `flutter` cask, the `dart-sdk` formula of homebrew-core and, on Linux, the `dart` formula of the dart-lang tap. Before, of these only the `dart` formula was found, in `/opt/homebrew` and `/usr/local`.

@@ -18,7 +18,7 @@ vfox link --detect -y dart
 
 ## 会找到哪些地方
 
-一个目录只要满足两个条件就算 Dart SDK 主目录：它的 `version` 文件里写着一个可链接的版本号，并且 `bin` 里有 `dart` 可执行文件（Windows 上是 `dart.exe`、`dart.bat` 或 `dart.cmd`）。钩子还能识别嵌套的 `dart-sdk` 和 `libexec` 布局，asdf/mise 安装的条目和 Homebrew 的 keg 就是这么覆盖到的。它会查找：
+Dart SDK 主目录中的 `version` 文件必须写有可链接的版本号，`bin` 里必须有 `dart` 可执行文件（Windows 上是 `dart.exe`、`dart.bat` 或 `dart.cmd`）。如果目录里有 `bin/flutter` 或 `bin/flutter.bat`，钩子会跳过这个 Flutter 根目录，单独检查它自带的 SDK。钩子还能识别嵌套的 `dart-sdk` 和 `libexec` 布局，asdf/mise 安装的条目和 Homebrew 的 keg 就是这么覆盖到的。它会查找：
 
 - `DART_SDK` 和 `DART_HOME` 环境变量。
 - Flutter 自带的 SDK（`FLUTTER_HOME/bin/cache/dart-sdk`），以及 `PATH` 上 Flutter 目录中的 SDK（`.../bin/cache/dart-sdk`）。
