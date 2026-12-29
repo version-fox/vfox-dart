@@ -301,6 +301,21 @@ expect(packages, "3.13.3", app .. "/3.13.3")
 expect(packages, "3.14.5", "C:/tools/dart-sdk")
 assert(not packages["3.14.4\0" .. app .. "/current"])
 
+-- Scoop puts the moving junction on PATH ahead of the version directories.
+fakeEnv.PATH = "C:\\fake\\home\\scoop\\apps\\dart\\current\\bin;C:\\Windows"
+fakeEnv.SystemDrive = "E:"
+addSdk("E:/tools/dart-sdk", "3.14.6", { "dart.exe" })
+local onPath = detect()
+expect(onPath, "3.14.4", app .. "/3.14.4")
+assert(not onPath["3.14.4\0" .. app .. "/current"])
+expect(onPath, "3.14.6", "E:/tools/dart-sdk")
+assert(not onPath["3.14.5\0C:/tools/dart-sdk"])
+
+fakeEnv.PATH = app .. "/current/bin\\"
+local withSeparator = plugin:Detect({})[1]
+assert(withSeparator.note == "found on PATH" and norm(withSeparator.path) == app .. "/3.14.4")
+
+fakeEnv.PATH = "C:\\Windows"
 fakeEnv.SCOOP = "D:\\My Apps\\"
 fakeEnv.ChocolateyToolsLocation = "D:\\My Tools\\"
 addSdk("D:/My Apps/apps/dart/current", "3.12.1", { "dart.exe" })
@@ -309,5 +324,13 @@ local relocated = detect()
 expect(relocated, "3.12.1", "D:/My Apps/apps/dart/current")
 expect(relocated, "3.12.2", "D:/My Tools/dart-sdk")
 assert(not relocated["3.14.5\0C:/tools/dart-sdk"])
+assert(not relocated["3.14.6\0E:/tools/dart-sdk"])
+
+-- Only follow a version directory that contains the same SDK.
+fakeEnv.DART_SDK = "D:\\My Apps\\apps\\dart\\current\\"
+addSdk("D:/My Apps/apps/dart/3.12.1", "3.11.0", { "dart.exe" })
+expect(detect(), "3.12.1", "D:/My Apps/apps/dart/current")
+addSdk("D:/My Apps/apps/dart/3.12.1", "3.12.1", { "dart.exe" })
+expect(detect(), "3.12.1", "D:/My Apps/apps/dart/3.12.1")
 
 print("PASS: Detect found the active SDK, PATH, Flutter, asdf, mise, Homebrew, Scoop and Chocolatey")

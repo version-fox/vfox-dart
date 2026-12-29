@@ -128,10 +128,27 @@ local function probeSdk(dir)
     return nil, nil
 end
 
+local function scoopDartDirectory()
+    local root = os.getenv("SCOOP") or ""
+    if root == "" then
+        local profile = os.getenv("USERPROFILE") or ""
+        if profile == "" then
+            profile = os.getenv("HOME") or ""
+        end
+        if profile == "" then
+            return nil
+        end
+        root = profile:gsub("[/\\]+$", "") .. "/scoop"
+    end
+    return root:gsub("[/\\]+$", "") .. "/apps/dart"
+end
+
 function PLUGIN:Detect(ctx)
     local found = {}
     local seenPaths = {}
     local seenVersions = {}
+    local scoopApp = onWindows() and scoopDartDirectory() or nil
+    local current = scoopApp and (scoopApp .. "/current"):gsub("\\", "/"):lower()
 
     local function addOne(dir, note)
         if dir == nil or dir == "" then
@@ -144,6 +161,13 @@ function PLUGIN:Detect(ctx)
         seenPaths[dir] = true
         local version, home = probeSdk(dir)
         if version ~= nil and home ~= nil and not seenVersions[version] then
+            -- Scoop can put current/bin on PATH before we list version folders.
+            if current and dir:gsub("\\", "/"):lower() == current then
+                local pinned, path = probeSdk(scoopApp .. "/" .. version)
+                if pinned == version and path ~= nil and not isVfoxManaged(path) then
+                    home = path
+                end
+            end
             seenVersions[version] = true
             seenPaths[home] = true
             found[#found + 1] = { version = version, path = home, note = note }
@@ -180,7 +204,7 @@ function PLUGIN:Detect(ctx)
         entry = trim(entry):gsub('^"', ""):gsub('"$', "")
         local normalized = entry:gsub("\\", "/")
         if normalized:match("/[Bb]in/?$") then
-            addOne(entry:gsub("[/\\][Bb]in/?$", ""), "found on PATH")
+            addOne(entry:gsub("[/\\][Bb]in[/\\]?$", ""), "found on PATH")
             addOne(entry:gsub("[/\\]+$", "") .. "/cache/dart-sdk", "bundled with Flutter (on PATH)")
         else
             addOne(entry, "found on PATH")
@@ -209,21 +233,9 @@ function PLUGIN:Detect(ctx)
     if onWindows() then
         local localAppData = os.getenv("LOCALAPPDATA") or ""
         addChildren(localAppData .. "/mise/installs/dart", "installed by mise")
-        local scoop = os.getenv("SCOOP") or ""
-        if scoop == "" then
-            local profile = os.getenv("USERPROFILE") or ""
-            if profile == "" then
-                profile = home
-            end
-            if profile ~= "" then
-                scoop = profile:gsub("[/\\]+$", "") .. "/scoop"
-            end
-        end
-        if scoop ~= "" then
-            local app = scoop:gsub("[/\\]+$", "") .. "/apps/dart"
-            -- A link to current can silently change versions on a Scoop upgrade.
-            addChildren(app, "installed by Scoop", "^%d")
-            addOne(app .. "/current", "installed by Scoop")
+        if scoopApp then
+            addChildren(scoopApp, "installed by Scoop", "^%d")
+            addOne(scoopApp .. "/current", "installed by Scoop")
         end
         addChildren((os.getenv("ProgramFiles") or "") .. "/Dart", "system Dart SDK")
         local tools = os.getenv("ChocolateyToolsLocation") or ""
