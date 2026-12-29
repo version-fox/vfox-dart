@@ -101,11 +101,7 @@ end
 
 --- Checks for the launcher with io.open rather than a directory listing: it
 --- works the same on every platform and needs no child process.
-local function dartExecutable(dir)
-    local names = { "dart" }
-    if onWindows() then
-        names = { "dart.exe", "dart.bat", "dart.cmd" }
-    end
+local function hasLauncher(dir, names)
     for _, name in ipairs(names) do
         local file = io.open(dir .. "/bin/" .. name, "r")
         if file ~= nil then
@@ -116,12 +112,19 @@ local function dartExecutable(dir)
     return false
 end
 
+--- Flutter through 3.35 also has a version file and a dart launcher, but the
+--- version belongs to Flutter. Its SDK is checked separately in bin/cache/dart-sdk.
+local function hasSdkLauncher(dir)
+    local names = onWindows() and { "dart.exe", "dart.bat", "dart.cmd" } or { "dart" }
+    return hasLauncher(dir, names) and not hasLauncher(dir, { "flutter", "flutter.bat" })
+end
+
 --- If dir is a Dart SDK home, returns its version and home. The nested
 --- `dart-sdk` and `libexec` layouts cover asdf/mise entries and Homebrew kegs.
 local function probeSdk(dir)
     for _, candidate in ipairs({ dir, dir .. "/dart-sdk", dir .. "/libexec" }) do
         local version = readVersion(candidate)
-        if version ~= nil and dartExecutable(candidate) then
+        if version ~= nil and hasSdkLauncher(candidate) then
             return version, candidate
         end
     end
@@ -168,8 +171,11 @@ function PLUGIN:Detect(ctx)
     end
 
     -- The SDK selected in the environment, if any.
-    addOne(os.getenv("DART_SDK"), "active DART_SDK from the environment")
-    addOne(os.getenv("DART_HOME"), "active DART_HOME from the environment")
+    for _, name in ipairs({ "DART_SDK", "DART_HOME" }) do
+        local root = os.getenv(name)
+        addOne(root, "active " .. name .. " from the environment")
+        addFlutter(root, "bundled with Flutter (" .. name .. ")")
+    end
     addFlutter(os.getenv("FLUTTER_HOME"), "bundled with Flutter (FLUTTER_HOME)")
 
     -- PATH entries catch hand-unpacked SDKs, whose bin holds dart, and
