@@ -6,6 +6,8 @@
 
 ## 未发布
 
+- Windows 上，即使 Dart 不在 `PATH` 中，`vfox link --detect dart` 也能找到通过 Scoop 或 Chocolatey 安装的 Dart。
+- 当 `PATH`、`DART_SDK` 或 `DART_HOME` 指向 Scoop 的 `current` 时，检测到对应的版本目录就会链接到该目录。执行 `scoop update` 后，这个链接仍指向原版本。已有的 `current` 链接会继续随 Scoop 升级。要把旧链接改到版本目录，或是 `scoop cleanup dart` 删除了链接指向的目录，请先用 `vfox uninstall dart@<version>` 解除原版本的链接，再运行 `vfox link --detect dart`。
 - `vfox use dart@stable`、`vfox use dart@beta` 和 `vfox use dart@dev` 现在会在已安装的 SDK 中选取指定渠道的最新版本。如果本机没有该渠道的 SDK，请先用 `vfox install` 安装同一渠道的版本。
 - `vfox link --detect dart` 现在会跳过 Flutter 根目录，按 Dart 的版本号链接 Flutter 自带的 SDK。以前，Flutter 3.35 及更早版本可能会被当成另一份 Dart SDK，导致版本号与 Flutter 相同的独立 Dart SDK 无法被发现（[#13](https://github.com/version-fox/vfox-dart/issues/13)）。如果旧版插件已经链接过 Flutter 根目录，`vfox use dart@stable` 仍可能选中这个链接。用 `vfox list dart` 核对各个链接的路径，再用 `vfox uninstall dart@<Flutter 版本号>` 删除指向 Flutter 根目录的链接。Flutter 本身会保留。
 

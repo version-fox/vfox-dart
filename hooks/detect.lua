@@ -131,10 +131,27 @@ local function probeSdk(dir)
     return nil, nil
 end
 
+local function scoopDartDirectory()
+    local root = os.getenv("SCOOP") or ""
+    if root == "" then
+        local profile = os.getenv("USERPROFILE") or ""
+        if profile == "" then
+            profile = os.getenv("HOME") or ""
+        end
+        if profile == "" then
+            return nil
+        end
+        root = profile:gsub("[/\\]+$", "") .. "/scoop"
+    end
+    return root:gsub("[/\\]+$", "") .. "/apps/dart"
+end
+
 function PLUGIN:Detect(ctx)
     local found = {}
     local seenPaths = {}
     local seenVersions = {}
+    local scoopApp = onWindows() and scoopDartDirectory() or nil
+    local current = scoopApp and (scoopApp .. "/current"):gsub("\\", "/"):lower()
 
     local function addOne(dir, note)
         if dir == nil or dir == "" then
@@ -147,6 +164,13 @@ function PLUGIN:Detect(ctx)
         seenPaths[dir] = true
         local version, home = probeSdk(dir)
         if version ~= nil and home ~= nil and not seenVersions[version] then
+            -- Scoop can put current/bin on PATH before we list version folders.
+            if current and dir:gsub("\\", "/"):lower() == current then
+                local pinned, path = probeSdk(scoopApp .. "/" .. version)
+                if pinned == version and path ~= nil and not isVfoxManaged(path) then
+                    home = path
+                end
+            end
             seenVersions[version] = true
             seenPaths[home] = true
             found[#found + 1] = { version = version, path = home, note = note }
@@ -186,7 +210,7 @@ function PLUGIN:Detect(ctx)
         entry = trim(entry):gsub('^"', ""):gsub('"$', "")
         local normalized = entry:gsub("\\", "/")
         if normalized:match("/[Bb]in/?$") then
-            addOne(entry:gsub("[/\\][Bb]in/?$", ""), "found on PATH")
+            addOne(entry:gsub("[/\\][Bb]in[/\\]?$", ""), "found on PATH")
             addOne(entry:gsub("[/\\]+$", "") .. "/cache/dart-sdk", "bundled with Flutter (on PATH)")
         else
             addOne(entry, "found on PATH")
@@ -215,11 +239,17 @@ function PLUGIN:Detect(ctx)
     if onWindows() then
         local localAppData = os.getenv("LOCALAPPDATA") or ""
         addChildren(localAppData .. "/mise/installs/dart", "installed by mise")
-        if home ~= "" then
-            addOne(home .. "/scoop/apps/dart-sdk/current", "installed by Scoop")
+        if scoopApp then
+            addChildren(scoopApp, "installed by Scoop", "^%d")
+            addOne(scoopApp .. "/current", "installed by Scoop")
         end
         addChildren((os.getenv("ProgramFiles") or "") .. "/Dart", "system Dart SDK")
-        addChildren((os.getenv("ProgramData") or "") .. "/chocolatey/lib/dart-sdk/tools", "installed by Chocolatey")
+        local tools = os.getenv("ChocolateyToolsLocation") or ""
+        if tools == "" then
+            local drive = os.getenv("SystemDrive") or ""
+            tools = (drive ~= "" and drive or "C:") .. "/tools"
+        end
+        addOne(tools:gsub("[/\\]+$", "") .. "/dart-sdk", "installed by Chocolatey")
         return found
     end
 
