@@ -7,6 +7,7 @@ What changed in each release, as a user notices it.
 ## Unreleased
 
 - On Windows, `vfox link --detect dart` now finds Dart installed by Scoop or Chocolatey even when Dart is absent from `PATH`.
+- When `PATH`, `DART_SDK` or `DART_HOME` points to Scoop's `current`, detection now links the matching version folder if available. That link stays on the same version after `scoop update`. Existing links to `current` still follow upgrades. To move an old link to a version folder, or if `scoop cleanup dart` removes the linked folder, run `vfox uninstall dart@<version>` for the linked version, then `vfox link --detect dart`.
 - `vfox use dart@stable`, `vfox use dart@beta` and `vfox use dart@dev` now select the newest installed SDK on the requested channel. If none is installed, use `vfox install` with the same channel first.
 
 ## 0.1.4 (2026-12-05)

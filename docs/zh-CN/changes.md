@@ -7,6 +7,7 @@
 ## 未发布
 
 - Windows 上，即使 Dart 不在 `PATH` 中，`vfox link --detect dart` 也能找到通过 Scoop 或 Chocolatey 安装的 Dart。
+- 当 `PATH`、`DART_SDK` 或 `DART_HOME` 指向 Scoop 的 `current` 时，检测到对应的版本目录就会链接到该目录。执行 `scoop update` 后，这个链接仍指向原版本。已有的 `current` 链接会继续随 Scoop 升级。要把旧链接改到版本目录，或是 `scoop cleanup dart` 删除了链接指向的目录，请先用 `vfox uninstall dart@<version>` 解除原版本的链接，再运行 `vfox link --detect dart`。
 - `vfox use dart@stable`、`vfox use dart@beta` 和 `vfox use dart@dev` 现在会在已安装的 SDK 中选取指定渠道的最新版本。如果本机没有该渠道的 SDK，请先用 `vfox install` 安装同一渠道的版本。
 
 ## 0.1.4（2026-12-05）
