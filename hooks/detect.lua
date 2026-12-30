@@ -53,7 +53,8 @@ local function listChildren(dir)
     if onWindows() then
         command = 'dir /b "' .. dir:gsub('"', "") .. '" 2>nul'
     else
-        command = 'ls -1 "' .. dir:gsub('"', "") .. '" 2>/dev/null'
+        -- sh gives these four a meaning of their own inside double quotes too.
+        command = 'ls -1 "' .. dir:gsub('[\\"$`]', "\\%0") .. '" 2>/dev/null'
     end
     -- Not every platform offers the same io.popen handle (on Windows vfox
     -- replaces it). A failed listing only means fewer candidates; the direct
