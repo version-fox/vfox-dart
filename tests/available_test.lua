@@ -13,7 +13,7 @@
 -- limitations under the License.
 
 -- Offline test for the Available hook (vfox search): versions from all three
--- channels, newest first, with the channel as the note. vfox decodes the
+-- channels, stable first, with the channel as the note. vfox decodes the
 -- result of a hook, so only the fields vfox keeps (version, note) are
 -- asserted here; the download and checksum URLs are checked in
 -- pre_install_test.lua and exercised in the container E2E suite.
@@ -46,12 +46,12 @@ assert(#result == 6, "expected 6 versions, got " .. #result)
 -- must sort above 3.9.4. @latest relies on this order: vfox resolves it to
 -- the first entry returned by Available.
 local want = {
-    { version = "3.15.0-dev.1", note = "dev" },
-    { version = "3.15.0-beta.1", note = "beta" },
     { version = "3.14.0", note = "stable" },
     { version = "3.13.0", note = "stable" },
     { version = "3.9.12", note = "stable" },
     { version = "3.9.4", note = "stable" },
+    { version = "3.15.0-dev.1", note = "dev" },
+    { version = "3.15.0-beta.1", note = "beta" },
 }
 for i, expected in ipairs(want) do
     local got = result[i]
@@ -62,4 +62,4 @@ for i, expected in ipairs(want) do
     )
 end
 
-print("PASS: Available listed " .. #result .. " versions in newest-first order with channel notes")
+print("PASS: Available listed " .. #result .. " versions in stable-first order with channel notes")

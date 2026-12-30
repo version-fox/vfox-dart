@@ -90,6 +90,7 @@ local function check(input, channel, version, platform)
 end
 
 check("stable", "stable", "3.14.0")
+check("latest", "stable", "3.14.0")
 check("dev", "dev", "3.15.0-dev.1")
 check("beta", "beta", "3.15.0-beta.1")
 check("3.13.0", "stable", "3.13.0")

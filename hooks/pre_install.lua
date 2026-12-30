@@ -20,7 +20,7 @@ local json = require("json")
 --- @param ctx table Context information; ctx.version is the user-input version
 --- @return table? Version information, or nil for an unknown version
 function PLUGIN:PreInstall(ctx)
-    local arg = ctx.version
+    local arg = ctx.version == "latest" and "stable" or ctx.version
     local type = util:getOsTypeAndArch()
     if arg == "stable" or arg == "dev" or arg == "beta" then
         local resp, err = http.get({

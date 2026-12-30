@@ -2,11 +2,13 @@
 
 [中文](versions.md) | [English](../versions.md)
 
-`vfox install` 和 `vfox use` 里 `dart@` 后面的部分，要么是发布渠道，要么是一个确切版本。
+在 `vfox install` 和 `vfox use` 中，`dart@` 后可以写渠道名、确切版本或 `latest`。
 
 ## 渠道
 
 共有三个发布渠道：`stable`、`dev` 和 `beta`。`vfox install` 下载该渠道上发布的最新版本。
+
+`vfox install dart@latest` 安装最新稳定版。vfox 1.1.1 会选择搜索结果中的第一项，`vfox use --global dart@latest` 也是如此。要使用本机已安装的最新稳定版，请用 `dart@stable`。
 
 ```bash
 vfox install dart@stable
@@ -47,14 +49,14 @@ vfox use --global dart@3.14.0
 vfox search dart
 ```
 
-`Available` 读取三个渠道各自的 `channels/<channel>/release/` 前缀，收集版本并按从新到旧排序。列出的每个版本都能传给 `vfox install`；每条后面的备注是它来自哪个渠道：
+`Available` 读取三个渠道各自的 `channels/<channel>/release/` 前缀，先列出稳定版，再列出预发布版，每组按从新到旧排序。列出的每个版本都能传给 `vfox install`；每条后面的备注是它来自哪个渠道：
 
 ```
 $ vfox search dart
 Available versions:
+  - 3.14.2 (stable)
   - 3.15.0-196.0.dev (dev)
   - 3.15.0-118.1.beta (beta)
-  - 3.14.2 (stable)
   ...
 ```
 

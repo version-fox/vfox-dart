@@ -33,7 +33,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 
 | 你执行 | 调用的钩子 |
 | --- | --- |
-| `vfox search dart` | `Available` 列出 `stable`、`dev`、`beta` 三个渠道的版本，从新到旧 |
+| `vfox search dart` | `Available` 列出 `stable`、`dev`、`beta` 三个渠道的版本，稳定版在前 |
 | `vfox link --detect dart` | `Detect` 列出本机已有的 Dart SDK |
 | `vfox install dart@stable`（`@dev`、`@beta`） | `PreInstall` 读取 `latest/VERSION`，返回解析出的版本对应的地址和 sha256；vfox 下载解压后调用 `PostInstall`（空操作） |
 | `vfox install dart@3.14.0` | `PreInstall` 在 `Available` 里找到这个确切版本，返回其地址和 sha256；vfox 下载解压并调用 `PostInstall` |
@@ -43,7 +43,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 ## 约定
 
 - **渠道别名解析。** 对 `stable`、`dev` 和 `beta`，`PreInstall` 读取 `channels/<channel>/release/latest/VERSION`，这是一个含 `date`、`version` 和 `revision` 三个字段的 JSON 对象，其中 `version` 作为安装的版本。`PreUse` 用 `util:compareVersions` 比较指定渠道中已安装的版本。版本前缀等其他输入仍由 vfox 匹配。
-- **列表读取。** `Available` 会读取每个渠道 `channels/<channel>/release/` 列表的每一页，跟随 `nextPageToken`（归档每页最多返回 1000 个前缀），并按版本优先级排序。任何一次请求出现 HTTP 或传输错误都会让命令失败，绝不返回残缺的列表。
+- **列表读取。** `Available` 会读取每个渠道 `channels/<channel>/release/` 列表的每一页，跟随 `nextPageToken`（归档每页最多返回 1000 个前缀），先列稳定版，再列预发布版，各组内按版本从新到旧排序。任何一次请求出现 HTTP 或传输错误都会让命令失败，绝不返回残缺的列表。
 - **确切版本。** 确切版本必须出现在 `Available` 从三个渠道的 `channels/<channel>/release/` 前缀收集到的列表里，否则安装失败。安装后的名字就是这个确切版本。
 - **下载与校验。** SDK 是归档里的 `dartsdk-<os>-<arch>-release.zip`，用同名的 `.sha256sum` 文件校验。ZIP 里只有一个顶层 `dart-sdk/` 目录，vfox 会去掉它，所以安装根目录里是 `bin/dart`、`bin/dartaotruntime` 等。
 - **环境变量。** `EnvKeys` 在所有平台上返回 `PATH = <安装根目录>/bin`，不设置其他变量。

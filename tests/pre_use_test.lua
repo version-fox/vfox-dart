@@ -32,12 +32,13 @@ local mixed = {
 }
 
 assert(selectVersion("stable", mixed) == "3.14.2", "stable must skip pre-releases")
+assert(selectVersion("latest", mixed) == "3.14.2", "latest must skip pre-releases")
 assert(selectVersion("dev", mixed) == "3.15.0-196.0.dev", "compare dev builds numerically")
 assert(selectVersion("beta", mixed) == "3.15.0-118.10.beta", "compare beta builds numerically")
 assert(selectVersion("dev", { ["3.15.0-dev.1"] = {} }) == "3.15.0-dev.1")
 assert(selectVersion("beta", { ["3.15.0-beta.1"] = {} }) == "3.15.0-beta.1")
 
-for _, channel in ipairs({ "stable", "dev", "beta" }) do
+for _, channel in ipairs({ "stable", "dev", "beta", "latest" }) do
     assert(selectVersion(channel, {}) == nil)
     mixed[channel] = {}
     assert(selectVersion(channel, mixed) == nil, "leave the link named " .. channel .. " to vfox")
@@ -48,7 +49,7 @@ assert(selectVersion("dev", { ["3.14.2"] = {} }) == nil)
 assert(selectVersion("beta", { ["3.15.0-196.0.dev"] = {} }) == nil)
 
 -- Let vfox handle exact versions, prefixes and unknown names.
-for _, name in ipairs({ "3.14.2", "3.14", "nightly", "rc", "latest" }) do
+for _, name in ipairs({ "3.14.2", "3.14", "nightly", "rc" }) do
     assert(selectVersion(name, mixed) == nil, "unexpected override for " .. name)
 end
 

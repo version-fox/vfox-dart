@@ -23,6 +23,10 @@ function PLUGIN:Available(ctx)
     util:parseReleases("dev", result)
     util:parseReleases("beta", result)
     table.sort(result, function(a, b)
+        -- vfox 1.1.1 takes the first entry for @latest.
+        if (a.note == "stable") ~= (b.note == "stable") then
+            return a.note == "stable"
+        end
         return util:compareVersions(a.version, b.version) > 0
     end)
     return result
