@@ -24,8 +24,12 @@ Dart SDK 主目录中的 `version` 文件必须写有可链接的版本号，`bi
 - Flutter 自带的 SDK（`FLUTTER_HOME/bin/cache/dart-sdk`），以及 `PATH` 上 Flutter 目录中的 SDK（`.../bin/cache/dart-sdk`）。
 - `PATH` 里的每一项：结尾是 `.../bin` 时会去掉 `bin` 再检查 SDK 主目录，同时也会检查那里的 Flutter `.../bin/cache/dart-sdk`。
 - asdf（`${ASDF_DATA_DIR}/installs/dart`，默认 `~/.asdf/installs/dart`）和 mise（`${MISE_DATA_DIR}/installs/dart`，默认在设置了 `XDG_DATA_HOME` 时为 `${XDG_DATA_HOME}/mise/installs/dart`，否则为 `~/.local/share/mise/installs/dart`；Windows 上还有 `%LOCALAPPDATA%\mise\installs\dart`）。
-- 在 Windows 上，插件会检查 `Program Files\Dart` 的子目录、Scoop 的 `~/scoop/apps/dart` 下各个版本的目录，以及 Chocolatey 的 `%SystemDrive%\tools\dart-sdk`（通常是 `C:\tools\dart-sdk`）。若设置了 `SCOOP` 或 `ChocolateyToolsLocation`，插件会分别用它们替代 `~/scoop` 和 `%SystemDrive%\tools`。即使 `PATH` 包含 Scoop 的 `current\bin`，插件也会优先链接与 `current` 中的 SDK 版本一致的版本目录。若只有 `current` 可用，链接指向的 SDK 会随 Scoop 升级而变化。
+- 在 Windows 上，插件会检查 `Program Files\Dart` 的子目录、Scoop 的 `~/scoop/apps/dart` 下各个版本的目录，以及 Chocolatey 的 `%SystemDrive%\tools\dart-sdk`（通常是 `C:\tools\dart-sdk`）。若设置了 `SCOOP` 或 `ChocolateyToolsLocation`，插件会分别用它们替代 `~/scoop` 和 `%SystemDrive%\tools`。
 - Unix 上还有：`/usr/lib/dart`、`/opt/dart-sdk`、`~/dart-sdk`，常见 Flutter 根目录 `~/flutter`、`/opt/flutter`、`/usr/local/flutter`，`/opt/homebrew` 和 `/usr/local` 里 Homebrew 的 `dart` formula（`opt/dart/libexec` 及其 Cellar 版本），`/opt/dart*`，最后是 Homebrew 的其余位置：在前缀 `$HOMEBREW_PREFIX`、`/opt/homebrew`、`/usr/local`、`/home/linuxbrew/.linuxbrew` 和 `~/.linuxbrew` 里，先查 dart-lang tap 的 `dart` formula 和 homebrew-core 的 `dart-sdk` formula（`opt/<formula>/libexec` 及其 Cellar 版本），再查 `flutter` cask 装的 Flutter（`share/flutter`）。
+
+其中有些目录在升级后会指向另一个版本：Scoop 的 `current`，mise 的 `3`、`3.13` 和 `latest`，以及 Homebrew 的 `opt/<formula>`。遇到这些目录时，钩子会链接该版本自己的目录，即使 `PATH`、`DART_SDK` 或 `DART_HOME` 写的是会变动的那个：`apps\dart\3.14.4`、`installs/dart/3.13.4` 或 `Cellar/dart/3.13.4/libexec`。因此 `dart@3.13.4` 不会运行别的 Dart。如果管理器删除了该版本（例如 `brew upgrade` 可能会这样做），`vfox doctor` 会报告这个链接已失效。这时请运行 `vfox uninstall dart@3.13.4`，再重新检测。
+
+如果没有该版本自己的目录，钩子会链接会变动的目录，链接指向的 SDK 会随之后的升级而变化。只有一个目录的位置也是如此，例如 `/usr/lib/dart`、Chocolatey 的 `dart-sdk` 和 Flutter 自带的 SDK。
 
 每条结果都带一个说明，指出它是从哪里找到的，因此你能分清它是生效中的 `DART_SDK`、`PATH` 上找到的，还是 mise 装的。vfox 自己安装的内容（位于 `~/.vfox` 或 `$VFOX_HOME` 下）永远不会被报告。重复的路径和重复的版本会被跳过，因此按优先级先匹配到的那条胜出。损坏或删了一半的目录则根本不会出现。
 

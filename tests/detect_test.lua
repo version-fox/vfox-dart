@@ -40,9 +40,9 @@ local function addSdk(home, version, binNames)
     for _, name in ipairs(binNames) do
         files[root .. "/bin/" .. name] = ""
     end
-    local parent = root:match("^(.*)/[^/]+$")
-    if parent then
-        local base = root:match("/([^/]+)$")
+    -- List the home in its parent, the parent in the one above, and so on.
+    local parent, base = root:match("^(.*)/([^/]+)$")
+    while parent and parent ~= "" do
         dirs[parent] = dirs[parent] or {}
         local seen = false
         for _, child in ipairs(dirs[parent]) do
@@ -53,6 +53,7 @@ local function addSdk(home, version, binNames)
         if not seen then
             table.insert(dirs[parent], base)
         end
+        parent, base = parent:match("^(.*)/([^/]+)$")
     end
 end
 
@@ -353,5 +354,119 @@ addSdk("D:/My Apps/apps/dart/3.12.1", "3.11.0", { "dart.exe" })
 expect(detect(), "3.12.1", "D:/My Apps/apps/dart/current")
 addSdk("D:/My Apps/apps/dart/3.12.1", "3.12.1", { "dart.exe" })
 expect(detect(), "3.12.1", "D:/My Apps/apps/dart/3.12.1")
+
+-- Homebrew's opt/<formula> and mise's 3, 3.13 and latest lead to another version after an upgrade.
+-- Each case has the moving folders first, as a listing or the environment has them.
+local function pinned(osType, env, sdks, want)
+    files = {}
+    dirs = {}
+    seenCommands = {}
+    RUNTIME.osType = osType
+    fakeEnv = {
+        HOME = "/fake/home",
+        USERPROFILE = "/fake/home",
+        PATH = "",
+        DART_SDK = "",
+        DART_HOME = "",
+        FLUTTER_HOME = "",
+        VFOX_HOME = "/fake/.vfox",
+        HOMEBREW_PREFIX = "",
+        ASDF_DATA_DIR = "",
+        MISE_DATA_DIR = "/fake/mise",
+        XDG_DATA_HOME = "",
+        LOCALAPPDATA = "",
+        SCOOP = "",
+        ProgramFiles = "",
+        ChocolateyToolsLocation = "",
+        SystemDrive = "C:",
+    }
+    for name, value in pairs(env) do
+        fakeEnv[name] = value
+    end
+    for _, sdk in ipairs(sdks) do
+        addSdk(sdk[1], sdk[2], { osType == "windows" and "dart.exe" or "dart" })
+    end
+    local got = {}
+    for _, item in ipairs(plugin:Detect({})) do
+        got[#got + 1] = item.version .. " " .. norm(item.path)
+    end
+    table.sort(got)
+    assert(
+        table.concat(got, "\n") == table.concat(want, "\n"),
+        "got:\n" .. table.concat(got, "\n") .. "\nwant:\n" .. table.concat(want, "\n")
+    )
+end
+
+local mise = "/fake/mise/installs/dart/"
+local miseLayout = {
+    { mise .. "3", "3.13.4" },
+    { mise .. "3.12", "3.12.1" },
+    { mise .. "3.12.1", "3.12.1" },
+    { mise .. "3.13", "3.13.4" },
+    { mise .. "3.13.4", "3.13.4" },
+    { mise .. "latest", "3.13.4" },
+}
+local miseVersions = { "3.12.1 " .. mise .. "3.12.1", "3.13.4 " .. mise .. "3.13.4" }
+pinned("linux", {}, miseLayout, miseVersions)
+pinned("windows", {}, miseLayout, miseVersions)
+pinned("linux", { PATH = mise .. "3/bin:/usr/bin" }, miseLayout, miseVersions)
+pinned("windows", { PATH = (mise .. "3/bin"):gsub("/", "\\") .. ";C:\\Windows" }, miseLayout, miseVersions)
+pinned("linux", { DART_SDK = mise .. "latest/" }, miseLayout, miseVersions)
+-- The same with the SDK one folder deeper, also when the variable names that folder.
+local nested = {
+    { mise .. "3/dart-sdk", "3.13.4" },
+    { mise .. "3.13.4/dart-sdk", "3.13.4" },
+}
+pinned("linux", {}, nested, { "3.13.4 " .. mise .. "3.13.4/dart-sdk" })
+pinned("linux", { DART_SDK = mise .. "3/dart-sdk" }, nested, { "3.13.4 " .. mise .. "3.13.4/dart-sdk" })
+-- Without a folder of that version the moving one is all there is.
+pinned("linux", {}, { { mise .. "3", "3.13.4" } }, { "3.13.4 " .. mise .. "3" })
+pinned(
+    "linux",
+    {},
+    { { mise .. "3", "3.13.4" }, { mise .. "3.13.4", "3.13.3" } },
+    { "3.13.3 " .. mise .. "3.13.4", "3.13.4 " .. mise .. "3" }
+)
+-- vfox's own folder is never linked, not even for a folder that leads to it.
+pinned(
+    "linux",
+    { DART_SDK = "/fake/current", VFOX_HOME = "/fake/3.13.4" },
+    { { "/fake/current", "3.13.4" }, { "/fake/3.13.4", "3.13.4" } },
+    { "3.13.4 /fake/current" }
+)
+
+for _, prefix in ipairs({ "/opt/homebrew", "/usr/local", "/home/linuxbrew/.linuxbrew" }) do
+    for _, formula in ipairs({ "dart", "dart-sdk" }) do
+        local opt = prefix .. "/opt/" .. formula .. "/libexec"
+        local cellar = prefix .. "/Cellar/" .. formula .. "/"
+        -- Homebrew adds _1 to the name of a keg when only the formula changed.
+        local kegs = {
+            { opt, "3.14.5" },
+            { cellar .. "3.13.4/libexec", "3.13.4" },
+            { cellar .. "3.14.5_1/libexec", "3.14.5" },
+        }
+        local want = {
+            "3.13.4 " .. cellar .. "3.13.4/libexec",
+            "3.14.5 " .. cellar .. "3.14.5_1/libexec",
+        }
+        pinned("linux", {}, kegs, want)
+        pinned("darwin", { DART_SDK = opt }, kegs, want)
+        pinned("darwin", { DART_SDK = prefix .. "/opt/" .. formula }, kegs, want)
+        pinned("darwin", { PATH = opt .. "/bin" }, kegs, want)
+        -- Without a cleanup the older keg stays beside its revisions, first in the listing.
+        local revised = {
+            { opt, "3.14.5" },
+            { cellar .. "3.14.5/libexec", "3.14.5" },
+            { cellar .. "3.14.5_10/libexec", "3.14.5" },
+            { cellar .. "3.14.5_9/libexec", "3.14.5" },
+        }
+        local newest = { "3.14.5 " .. cellar .. "3.14.5_10/libexec" }
+        pinned("linux", {}, revised, newest)
+        pinned("darwin", { DART_SDK = opt }, revised, newest)
+        -- A keg named in the environment is already a fixed folder.
+        local named = { "3.14.5 " .. cellar .. "3.14.5_9/libexec" }
+        pinned("darwin", { PATH = cellar .. "3.14.5_9/bin" }, revised, named)
+    end
+end
 
 print("PASS: Detect found the active SDK, PATH, Flutter, asdf, mise, Homebrew, Scoop and Chocolatey")
