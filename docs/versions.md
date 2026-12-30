@@ -2,11 +2,15 @@
 
 [中文](zh-CN/versions.md) | [English](versions.md)
 
-The part after `dart@` in `vfox install` and `vfox use` is either a release channel or an exact version.
+Use a channel, an exact version or `latest` after `dart@` in `vfox install` and `vfox use`.
 
 ## Channels
 
 There are three release channels: `stable`, `dev` and `beta`. `vfox install` downloads the newest version published on the requested channel.
+
+In vfox 1.1.1, `vfox install dart@latest` and `vfox use --global dart@latest` both select the first search result, the newest stable release. The first command installs it. The second requires it to be installed already. Use `dart@stable` to select the newest stable SDK already installed.
+
+`vfox exec dart@latest -- dart --version` prefers the newest installed stable SDK, even if a newer release is available online. If only a dev SDK is installed, vfox installs the latest stable release before running the command.
 
 ```bash
 vfox install dart@stable
@@ -47,14 +51,17 @@ vfox use --global dart@3.14.0
 vfox search dart
 ```
 
-`Available` reads the `channels/<channel>/release/` prefixes for each of the three channels, collects the versions and sorts them newest first. Each listed version can be passed to `vfox install`; the note on an entry is the channel it came from:
+`Available` reads the `channels/<channel>/release/` prefixes for each of the three channels, lists stable releases before pre-releases and sorts each group newest first. Each listed version can be passed to `vfox install`; the note on an entry is the channel it came from:
 
 ```
 $ vfox search dart
 Available versions:
+  - 3.14.2 (stable)
+  - 3.14.1 (stable)
+  - 3.14.0 (stable)
+  ...
   - 3.15.0-196.0.dev (dev)
   - 3.15.0-118.1.beta (beta)
-  - 3.14.2 (stable)
   ...
 ```
 

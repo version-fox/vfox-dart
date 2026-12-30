@@ -22,6 +22,7 @@ dart --version
 共有三个发布渠道：`stable`、`dev` 和 `beta`。写渠道名会安装该渠道上最新的版本：
 
 ```bash
+vfox install dart@latest      # 最新稳定版
 vfox install dart@stable      # 最新的 stable
 vfox install dart@dev         # 最新的 dev 构建
 vfox install dart@beta        # 最新的 beta 构建
@@ -37,7 +38,7 @@ vfox list dart                # 已安装的 SDK
 vfox uninstall dart@3.14.0
 ```
 
-`vfox search dart` 会列出三个渠道里的所有版本，按从新到旧排列；每一条后面的备注就是它所属的渠道（`stable`、`dev` 或 `beta`）。详见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md)。
+`vfox search dart` 会列出三个渠道里的所有版本，先列稳定版，再列预发布版，两组内均从新到旧排列；每一条后面的备注就是它所属的渠道（`stable`、`dev` 或 `beta`）。详见 [docs/zh-CN/versions.md](docs/zh-CN/versions.md)。
 
 ## 本机已有的 Dart SDK
 

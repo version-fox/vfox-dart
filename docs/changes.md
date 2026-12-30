@@ -6,6 +6,7 @@ What changed in each release, as a user notices it.
 
 ## Unreleased
 
+- `vfox search dart` now lists all stable releases before pre-releases. `vfox install dart@latest` installs the newest stable release.
 - The plugin now lists and installs native arm64 Dart SDKs on macOS, Linux and Windows. If a release lacks an archive for your platform, the install error names the platform and version ([#21](https://github.com/version-fox/vfox-dart/issues/21)).
 - On Windows, `vfox link --detect dart` now finds Dart installed by Scoop or Chocolatey even when Dart is absent from `PATH`.
 - When `PATH`, `DART_SDK` or `DART_HOME` points to Scoop's `current`, detection now links the matching version folder if available. That link stays on the same version after `scoop update`. Existing links to `current` still follow upgrades. To move an old link to a version folder, or if `scoop cleanup dart` removes the linked folder, run `vfox uninstall dart@<version>` for the linked version, then `vfox link --detect dart`.

@@ -30,14 +30,14 @@ end
 --- @param ctx table
 --- @return table?
 function PLUGIN:PreUse(ctx)
-    local channel = ctx.version
+    local channel = ctx.version == "latest" and "stable" or ctx.version
     if channel ~= "stable" and channel ~= "beta" and channel ~= "dev" then
         return nil
     end
 
     -- A link can have the same name as a channel. Let vfox match it first.
     local installed = ctx.installedSdks or {}
-    if installed[channel] then
+    if installed[ctx.version] then
         return nil
     end
 

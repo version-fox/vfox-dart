@@ -22,6 +22,7 @@ dart --version
 There are three release channels: `stable`, `dev` and `beta`. A channel name installs the newest version published on that channel:
 
 ```bash
+vfox install dart@latest      # newest stable
 vfox install dart@stable      # newest stable
 vfox install dart@dev         # newest dev build
 vfox install dart@beta        # newest beta build
@@ -37,7 +38,7 @@ vfox list dart                # installed SDKs
 vfox uninstall dart@3.14.0
 ```
 
-`vfox search dart` lists the versions from all three channels, newest first; the note on each entry is the channel it came from (`stable`, `dev` or `beta`). See [versions.md](docs/versions.md).
+`vfox search dart` lists stable releases first, then pre-releases, newest first within each group; the note on each entry is the channel it came from (`stable`, `dev` or `beta`). See [versions.md](docs/versions.md).
 
 ## Already installed SDKs
 
