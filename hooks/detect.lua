@@ -131,6 +131,31 @@ local function probeSdk(dir)
     return nil, nil
 end
 
+--- Follows a folder that its manager moves on an upgrade to the folder of the
+--- version in it: mise's `3`, `3.13` and `latest` and Scoop's `current` have a
+--- sibling named after the version, and Homebrew's opt/<formula> has a keg in
+--- the Cellar, whose name can end in a revision (3.13.4_1). Returns nil when no
+--- other folder holds that version.
+local function pinnedHome(dir, version)
+    local candidates = {}
+    local prefix, formula = dir:gsub("/libexec$", ""):match("^(.+)/opt/([^/]+)$")
+    if prefix ~= nil then
+        candidates = listChildren(prefix .. "/Cellar/" .. formula)
+    else
+        local parent, name = dir:gsub("[/\\]dart%-sdk$", ""):match("^(.*)[/\\]([^/\\]+)$")
+        if parent ~= nil and name ~= version then
+            candidates = { parent .. "/" .. version }
+        end
+    end
+    for _, candidate in ipairs(candidates) do
+        local found, home = probeSdk(candidate)
+        if found == version and not isVfoxManaged(home) then
+            return home
+        end
+    end
+    return nil
+end
+
 local function scoopDartDirectory()
     local root = os.getenv("SCOOP") or ""
     if root == "" then
@@ -151,7 +176,6 @@ function PLUGIN:Detect(ctx)
     local seenPaths = {}
     local seenVersions = {}
     local scoopApp = onWindows() and scoopDartDirectory() or nil
-    local current = scoopApp and (scoopApp .. "/current"):gsub("\\", "/"):lower()
 
     local function addOne(dir, note)
         if dir == nil or dir == "" then
@@ -164,13 +188,7 @@ function PLUGIN:Detect(ctx)
         seenPaths[dir] = true
         local version, home = probeSdk(dir)
         if version ~= nil and home ~= nil and not seenVersions[version] then
-            -- Scoop can put current/bin on PATH before we list version folders.
-            if current and dir:gsub("\\", "/"):lower() == current then
-                local pinned, path = probeSdk(scoopApp .. "/" .. version)
-                if pinned == version and path ~= nil and not isVfoxManaged(path) then
-                    home = path
-                end
-            end
+            home = pinnedHome(dir, version) or home
             seenVersions[version] = true
             seenPaths[home] = true
             found[#found + 1] = { version = version, path = home, note = note }

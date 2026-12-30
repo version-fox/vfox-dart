@@ -47,7 +47,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 - **确切版本。** 确切版本必须出现在 `Available` 从三个渠道的 `channels/<channel>/release/` 前缀收集到的列表里，否则安装失败。安装后的名字就是这个确切版本。
 - **下载与校验。** SDK 是归档里的 `dartsdk-<os>-<arch>-release.zip`，用同名的 `.sha256sum` 文件校验。ZIP 里只有一个顶层 `dart-sdk/` 目录，vfox 会去掉它，所以安装根目录里是 `bin/dart`、`bin/dartaotruntime` 等。
 - **环境变量。** `EnvKeys` 在所有平台上返回 `PATH = <安装根目录>/bin`，不设置其他变量。
-- **Detect。** `Detect`（需要 vfox 1.1.0+）为 `vfox link --detect dart` 查找本机已有的 Dart SDK。只通过读文件来认定 SDK 主目录：`version` 文件里有一个可链接的版本号，且 `bin` 里有 `dart` 可执行文件（Windows 上是 `dart.exe`／`dart.bat`／`dart.cmd`）；绝不会执行 SDK 里的任何东西。返回的 `path` 就是 SDK 主目录本身——也正是 `EnvKeys` 收到的 `ctx.path`——所以 vfox 无需下载就能链接它。vfox 自己安装的内容会被排除，重复的路径和版本会被跳过，按优先级先匹配到的那条胜出。见 [link.md](link.md)。
+- **Detect。** `Detect`（需要 vfox 1.1.0+）为 `vfox link --detect dart` 查找本机已有的 Dart SDK。只通过读文件来认定 SDK 主目录：`version` 文件里有一个可链接的版本号，且 `bin` 里有 `dart` 可执行文件（Windows 上是 `dart.exe`／`dart.bat`／`dart.cmd`）；绝不会执行 SDK 里的任何东西。返回的 `path` 就是 SDK 主目录本身——也正是 `EnvKeys` 收到的 `ctx.path`——所以 vfox 无需下载就能链接它。vfox 自己安装的内容会被排除，重复的路径和版本会被跳过，按优先级先匹配到的那条胜出。如果某个目录在升级后会指向另一个版本，而当前版本有自己的目录，就返回后者。见 [link.md](link.md)。
 - **平台映射。** `darwin` 对应 `macos`，`linux` 和 `windows` 保持不变。`amd64` 对应 `x64`，`386` 对应 `ia32`，`arm64` 保持不变。`lib/util.lua` 会拒绝其他架构，详见[平台支持](platforms.md)。
 
 ## 测试
