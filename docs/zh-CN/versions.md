@@ -8,7 +8,9 @@
 
 共有三个发布渠道：`stable`、`dev` 和 `beta`。`vfox install` 下载该渠道上发布的最新版本。
 
-`vfox install dart@latest` 安装最新稳定版。vfox 1.1.1 会选择搜索结果中的第一项，`vfox use --global dart@latest` 也是如此。要使用本机已安装的最新稳定版，请用 `dart@stable`。
+在 vfox 1.1.1 中，`vfox install dart@latest` 和 `vfox use --global dart@latest` 都会选择搜索结果中的第一项，即最新稳定版。前者安装该版本，后者要求该版本已安装。要选择本机已安装的最新稳定版，请用 `dart@stable`。
+
+`vfox exec dart@latest -- dart --version` 会优先使用本机已安装的最新稳定版，即使线上有更新的版本。如果本机只有 dev 版，vfox 会先安装最新稳定版，再执行命令。
 
 ```bash
 vfox install dart@stable
@@ -55,6 +57,9 @@ vfox search dart
 $ vfox search dart
 Available versions:
   - 3.14.2 (stable)
+  - 3.14.1 (stable)
+  - 3.14.0 (stable)
+  ...
   - 3.15.0-196.0.dev (dev)
   - 3.15.0-118.1.beta (beta)
   ...

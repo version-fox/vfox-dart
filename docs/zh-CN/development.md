@@ -42,7 +42,7 @@ vfox 加载 `metadata.lua`，命令需要时调用相应的钩子，并向钩子
 
 ## 约定
 
-- **渠道别名解析。** 对 `stable`、`dev` 和 `beta`，`PreInstall` 读取 `channels/<channel>/release/latest/VERSION`，这是一个含 `date`、`version` 和 `revision` 三个字段的 JSON 对象，其中 `version` 作为安装的版本。`PreUse` 用 `util:compareVersions` 比较指定渠道中已安装的版本。版本前缀等其他输入仍由 vfox 匹配。
+- **渠道别名解析。** 当输入为 `latest` 时，`PreInstall` 和 `PreUse` 都将其视为 `stable`。如果存在同名链接或本机没有匹配的版本，`PreUse` 返回 `nil`，交由 vfox 处理。对 `stable`、`dev` 和 `beta`，`PreInstall` 读取 `channels/<channel>/release/latest/VERSION`，这是一个含 `date`、`version` 和 `revision` 三个字段的 JSON 对象，其中 `version` 作为安装的版本。`PreUse` 用 `util:compareVersions` 比较指定渠道中已安装的版本。版本前缀等其他输入仍由 vfox 匹配。
 - **列表读取。** `Available` 会读取每个渠道 `channels/<channel>/release/` 列表的每一页，跟随 `nextPageToken`（归档每页最多返回 1000 个前缀），先列稳定版，再列预发布版，各组内按版本从新到旧排序。任何一次请求出现 HTTP 或传输错误都会让命令失败，绝不返回残缺的列表。
 - **确切版本。** 确切版本必须出现在 `Available` 从三个渠道的 `channels/<channel>/release/` 前缀收集到的列表里，否则安装失败。安装后的名字就是这个确切版本。
 - **下载与校验。** SDK 是归档里的 `dartsdk-<os>-<arch>-release.zip`，用同名的 `.sha256sum` 文件校验。ZIP 里只有一个顶层 `dart-sdk/` 目录，vfox 会去掉它，所以安装根目录里是 `bin/dart`、`bin/dartaotruntime` 等。
