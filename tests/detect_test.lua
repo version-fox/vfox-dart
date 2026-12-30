@@ -75,10 +75,21 @@ io.open = function(path, mode)
     return nil
 end
 
+-- The directory that sh lists for `ls -1 "..."`: a backslash before \, ", $ or `
+-- is dropped, and one of the last three without it would end the name or be
+-- replaced, so nothing is listed.
+local function listedBySh(command)
+    local quoted = command:match('^ls %-1 "(.*)" 2>/dev/null$')
+    if quoted == nil or quoted:gsub('\\[\\"$`]', ""):find('["$`]') then
+        return nil
+    end
+    return (quoted:gsub('\\([\\"$`])', "%1"))
+end
+
 local seenCommands = {}
 io.popen = function(command)
     seenCommands[#seenCommands + 1] = command
-    local dir = command:match('^ls %-1 "(.-)"') or command:match('^dir /b "(.-)"')
+    local dir = listedBySh(command) or command:match('^dir /b "(.-)"')
     local names = (dir and dirs[norm(dir)]) or {}
     local index = 0
     return {
@@ -166,6 +177,14 @@ for key in pairs(found) do
     assert(key:find("noversion", 1, true) == nil, "a directory without a version file must not be reported")
 end
 assert(seenCommands[1]:sub(1, 7) == 'ls -1 "', "linux must list directories with ls")
+
+-- A path is a name, never shell syntax. sh reads two backslashes as one.
+for _, name in ipairs({ "$tools", "$(none)", "`none`", 'the "new" one', "two\\\\slashes" }) do
+    local data = "/fake/" .. name
+    addSdk(data .. "/installs/dart/3.5.4", "3.5.4", { "dart" })
+    fakeEnv = { PATH = "", DART_SDK = "", DART_HOME = "", FLUTTER_HOME = "", MISE_DATA_DIR = data }
+    expect(detect(), "3.5.4", data .. "/installs/dart/3.5.4")
+end
 
 -- Either Dart variable can be the only hint that Flutter is installed.
 for _, name in ipairs({ "DART_SDK", "DART_HOME" }) do
