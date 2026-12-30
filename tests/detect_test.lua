@@ -453,6 +453,19 @@ for _, prefix in ipairs({ "/opt/homebrew", "/usr/local", "/home/linuxbrew/.linux
         pinned("darwin", { DART_SDK = opt }, kegs, want)
         pinned("darwin", { DART_SDK = prefix .. "/opt/" .. formula }, kegs, want)
         pinned("darwin", { PATH = opt .. "/bin" }, kegs, want)
+        -- Without a cleanup the older keg stays beside its revisions, first in the listing.
+        local revised = {
+            { opt, "3.14.5" },
+            { cellar .. "3.14.5/libexec", "3.14.5" },
+            { cellar .. "3.14.5_10/libexec", "3.14.5" },
+            { cellar .. "3.14.5_9/libexec", "3.14.5" },
+        }
+        local newest = { "3.14.5 " .. cellar .. "3.14.5_10/libexec" }
+        pinned("linux", {}, revised, newest)
+        pinned("darwin", { DART_SDK = opt }, revised, newest)
+        -- A keg named in the environment is already a fixed folder.
+        local named = { "3.14.5 " .. cellar .. "3.14.5_9/libexec" }
+        pinned("darwin", { PATH = cellar .. "3.14.5_9/bin" }, revised, named)
     end
 end
 

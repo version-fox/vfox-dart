@@ -141,9 +141,13 @@ local function pinnedHome(dir, version)
     local prefix, formula = dir:gsub("/libexec$", ""):match("^(.+)/opt/([^/]+)$")
     if prefix ~= nil then
         candidates = listChildren(prefix .. "/Cellar/" .. formula)
+        -- Homebrew links the highest revision; the older keg can stay beside it.
+        table.sort(candidates, function(a, b)
+            return tonumber(a:match("_(%d+)$") or 0) > tonumber(b:match("_(%d+)$") or 0)
+        end)
     else
         local parent, name = dir:gsub("[/\\]dart%-sdk$", ""):match("^(.*)[/\\]([^/\\]+)$")
-        if parent ~= nil and name ~= version then
+        if parent ~= nil and name:gsub("_%d+$", "") ~= version then
             candidates = { parent .. "/" .. version }
         end
     end
