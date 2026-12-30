@@ -52,10 +52,9 @@ local function answer(request)
         return { status_code = 200, body = json.encode({ prefixes = prefixes }) }
     end
 
-    local channel, release =
-        url:match("channels/(%a+)/release/([^/]+)/sdk/dartsdk%-linux%-x64%-release%.zip%.sha256sum$")
-    if channel and release then
-        return { status_code = 200, body = DIGEST .. "  dartsdk-linux-x64-release.zip\n" }
+    local archive = url:match("/sdk/(dartsdk%-%w+%-%w+%-release%.zip)%.sha256sum$")
+    if archive then
+        return { status_code = 200, body = DIGEST .. " *" .. archive .. "\n" }
     end
 
     error("unexpected request: " .. url)
@@ -64,7 +63,7 @@ end
 local test = require("vfox.test")
 local plugin = test.load({ os = "linux", arch = "amd64", http = answer })
 
-local function check(input, channel, version)
+local function check(input, channel, version, platform)
     requests = {}
     local result = plugin:PreInstall({ version = input })
     assert(result ~= nil, input .. ": no result")
@@ -73,16 +72,17 @@ local function check(input, channel, version)
         .. channel
         .. "/release/"
         .. version
-        .. "/sdk/dartsdk-linux-x64-release"
+        .. "/sdk/dartsdk-"
+        .. (platform or "linux-x64")
+        .. "-release"
     assert(result.url == base .. ".zip", input .. ": unexpected URL " .. tostring(result.url))
     assert(
         result.sha256 == DIGEST,
         input .. ": expected the checksum from the archive, got " .. tostring(result.sha256)
     )
-    -- Every install asks the checksum endpoint at least once.
     local asked = false
     for _, url in ipairs(requests) do
-        if url:sub(-10) == ".sha256sum" then
+        if url == result.url .. ".sha256sum" then
             asked = true
         end
     end
@@ -95,10 +95,17 @@ check("beta", "beta", "3.15.0-beta.1")
 check("3.13.0", "stable", "3.13.0")
 check("3.15.0-beta.1", "beta", "3.15.0-beta.1")
 
+RUNTIME.archType = "arm64"
+for osType, archive in pairs({ darwin = "macos", linux = "linux", windows = "windows" }) do
+    RUNTIME.osType = osType
+    check("stable", "stable", "3.14.0", archive .. "-arm64")
+    check("3.13.0", "stable", "3.13.0", archive .. "-arm64")
+end
+
 -- A version no channel publishes yields no install information; vfox then
 -- reports it as not found instead of downloading something else.
 requests = {}
 local missing = plugin:PreInstall({ version = "0.0.0-does-not-exist" })
 assert(missing == nil, "an unknown version must not install: " .. tostring(missing))
 
-print("PASS: PreInstall resolved 3 channel aliases, 2 exact versions, the checksum and an unknown version")
+print("PASS: PreInstall resolved channel aliases, exact versions and matching checksums on x64 and arm64")

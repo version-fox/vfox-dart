@@ -51,17 +51,17 @@ vfox link --detect dart
 
 ## 平台
 
-插件支持 Linux、macOS 和 Windows 上的 x64；ia32（32 位 x86）只支持 Linux 和 Windows，并且只能安装较旧的 Dart 版本。SDK 压缩包按平台命名，例如 `dartsdk-linux-x64-release.zip`。
+插件支持 Linux、macOS 和 Windows 上的 x64 和 arm64。较旧的 Dart 版本还支持 Linux 和 Windows 上的 ia32（32 位 x86）。
 
 | 操作系统 | x64（`amd64` → `x64`） | ia32（`386` → `ia32`） | arm64 |
 | --- | --- | --- | --- |
-| Linux | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`，stable 最高到 3.8.0 | 不支持 |
-| macOS | `dartsdk-macos-x64-release.zip` | 不可用 | 不支持 |
-| Windows | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`，stable 最高到 3.8.0 | 不支持 |
+| Linux | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`，stable 最高到 3.8.0 | `dartsdk-linux-arm64-release.zip` |
+| macOS | `dartsdk-macos-x64-release.zip` | 不可用 | `dartsdk-macos-arm64-release.zip` |
+| Windows | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`，stable 最高到 3.8.0 | `dartsdk-windows-arm64-release.zip` |
 
 较新的 Dart 版本没有 ia32 SDK，所以在 ia32 上 `dart@stable`、`dart@beta` 和 `dart@dev` 会安装失败；请指定一个较旧的版本，例如 `dart@3.8.0`。
 
-**不支持 arm64。** 在任何其他架构上，插件会直接报错，而不会装上一个不匹配的 SDK。详见 [docs/zh-CN/platforms.md](docs/zh-CN/platforms.md)。
+部分旧版本没有 arm64 压缩包。所选版本不可用时，报错会列出版本和平台。Windows 上缺少哪些版本，详见[平台支持](docs/zh-CN/platforms.md)。
 
 ## 工作原理
 

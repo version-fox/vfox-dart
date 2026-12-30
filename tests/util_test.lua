@@ -46,8 +46,11 @@ eq(platform.archType, "ia32", "386 archType")
 
 RUNTIME.osType = "linux"
 RUNTIME.archType = "arm64"
+eq(util:getOsTypeAndArch().archType, "arm64", "arm64 archType")
+
+RUNTIME.archType = "riscv64"
 local ok, err = pcall(util.getOsTypeAndArch, util)
-assert(not ok and tostring(err):find("arm64", 1, true), "arm64 must be rejected: " .. tostring(err))
+assert(not ok and tostring(err):find("riscv64", 1, true), "riscv64 must be rejected: " .. tostring(err))
 cases = cases + 1
 
 -- The archive lists versions as `channels/stable/release/<version>/`; only

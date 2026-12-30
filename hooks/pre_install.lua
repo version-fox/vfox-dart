@@ -38,7 +38,7 @@ function PLUGIN:PreInstall(ctx)
         local r = {
             version = version,
             url = util.DownloadURL:format(arg, version, type.osType, type.archType),
-            sha256 = util:extractChecksum(sha256Url),
+            sha256 = util:extractChecksum(sha256Url, version),
         }
         return r
     else
@@ -48,7 +48,7 @@ function PLUGIN:PreInstall(ctx)
                 return {
                     version = info.version,
                     url = info.url,
-                    sha256 = util:extractChecksum(info.sha256),
+                    sha256 = util:extractChecksum(info.sha256, info.version),
                 }
             end
         end

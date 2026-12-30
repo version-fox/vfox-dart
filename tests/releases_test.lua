@@ -197,11 +197,36 @@ expectError(function()
     plugin:PreInstall({ version = "stable" })
 end, "get checksum failed: HTTP 503")
 
--- The unsupported-architecture message has its spaces.
 RUNTIME.archType = "arm64"
+RUNTIME.osType = "windows"
+local servePages = serve(threePages)
+state.handler = function(request)
+    if request.url:find("prefix=channels/stable/release/", 1, true) then
+        return listing("stable", { "3.2.2" })
+    end
+    if request.url:find("dartsdk-windows-arm64-release.zip.sha256sum", 1, true) then
+        return { status_code = 404, body = "not found" }
+    end
+    return servePages(request)
+end
+expectError(function()
+    plugin:PreInstall({ version = "3.2.2" })
+end, "3.2.2", "windows-arm64", "HTTP 404")
+
+state.handler = function(request)
+    if request.url:find("/latest/VERSION", 1, true) then
+        return { status_code = 200, body = json.encode({ version = LATEST.stable }) }
+    end
+    return { status_code = 200, body = "invalid  archive.zip\n" }
+end
+expectError(function()
+    plugin:PreInstall({ version = "stable" })
+end, "invalid SHA-256")
+
+RUNTIME.archType = "riscv64"
 expectError(function()
     util:getOsTypeAndArch()
-end, "dart does not support arm64 architecture")
+end, "dart does not support riscv64 architecture")
 RUNTIME.archType = "amd64"
 
 print(
