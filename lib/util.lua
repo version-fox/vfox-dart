@@ -23,17 +23,25 @@ util.SHA256URL =
     "https://storage.googleapis.com/dart-archive/channels/%s/release/%s/sdk/dartsdk-%s-%s-release.zip.sha256sum"
 util.LatestVersionURL = "https://storage.googleapis.com/dart-archive/channels/%s/release/latest/VERSION"
 
-function util:extractChecksum(url)
+function util:extractChecksum(url, version)
     local resp, err = http.get({
         url = url,
     })
     if err ~= nil then
         error("get checksum failed: " .. err)
     end
+    if resp.status_code == 404 and version then
+        local platform = self:getOsTypeAndArch()
+        local target = platform.osType .. "-" .. platform.archType
+        error("Dart SDK " .. version .. " is unavailable for " .. target .. " (checksum HTTP 404)")
+    end
     if resp.status_code ~= 200 then
         error("get checksum failed: HTTP " .. tostring(resp.status_code))
     end
-    local checksum = resp.body:match("^(%w+)%s")
+    local checksum = resp.body:match("^(%x+)%s")
+    if not checksum or #checksum ~= 64 then
+        error("get checksum failed: invalid SHA-256")
+    end
     return checksum
 end
 
@@ -180,7 +188,7 @@ function util:getOsTypeAndArch()
         archType = "x64"
     elseif RUNTIME.archType == "386" then
         archType = "ia32"
-    else
+    elseif RUNTIME.archType ~= "arm64" then
         error("dart does not support " .. RUNTIME.archType .. " architecture")
     end
     return {

@@ -35,10 +35,9 @@ func TestE2E(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skip container E2E in short mode")
 	}
-	// The plugin only maps amd64 -> x64 and 386 -> ia32; other architectures
-	// raise an error. There is nothing to verify on an arm64 host.
+	// This container suite downloads the x86_64 vfox binary.
 	if runtime.GOARCH != "amd64" {
-		t.Skipf("the dart plugin does not support %s", runtime.GOARCH)
+		t.Skipf("the Linux container tests need amd64 (running on %s)", runtime.GOARCH)
 	}
 
 	here, err := filepath.Abs(".")

@@ -2,28 +2,28 @@
 
 [中文](zh-CN/platforms.md) | [English](platforms.md)
 
-The plugin maps vfox's runtime platform to the naming used by the official Dart SDK archive at `https://storage.googleapis.com/dart-archive/` and downloads `dartsdk-<os>-<arch>-release.zip`. `RUNTIME.osType` of `darwin` becomes `macos` in the URL; `linux` and `windows` pass through. `RUNTIME.archType` of `amd64` becomes `x64`, and `386` becomes `ia32`.
+The plugin selects the matching archive for the platform running vfox from the [Dart SDK archive](https://dart.dev/get-dart/archive). The OS name `darwin` maps to `macos`. The architectures `amd64` and `386` map to `x64` and `ia32`. `arm64` keeps its name.
 
-| OS (`osType`) | x64 (`amd64` → `x64`) | ia32 (`386` → `ia32`) |
-| --- | --- | --- |
-| Linux (`linux`) | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) |
-| macOS (`darwin` → `macos`) | `dartsdk-macos-x64-release.zip` | not available: vfox has no 32-bit build for macOS |
-| Windows (`windows`) | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) |
+| OS (`osType`) | x64 (`amd64` → `x64`) | ia32 (`386` → `ia32`) | arm64 |
+| --- | --- | --- | --- |
+| Linux (`linux`) | `dartsdk-linux-x64-release.zip` | `dartsdk-linux-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) | `dartsdk-linux-arm64-release.zip` |
+| macOS (`darwin` → `macos`) | `dartsdk-macos-x64-release.zip` | not available: vfox has no 32-bit build for macOS | `dartsdk-macos-arm64-release.zip` |
+| Windows (`windows`) | `dartsdk-windows-x64-release.zip` | `dartsdk-windows-ia32-release.zip`, [older versions only](#ia32-only-for-older-versions) | `dartsdk-windows-arm64-release.zip` |
 
-The supported combinations are therefore Linux, macOS and Windows on x64, and Linux and Windows on ia32 for older versions. Each download is verified against the sibling `.sha256sum` file. After unpacking, the install root holds `bin/dart`, `bin/dartaotruntime`, and so on, and `EnvKeys` sets `PATH` to that `bin` directory.
+vfox verifies each download against its sibling `.sha256sum` file. After unpacking, the install root holds `bin/dart`, `bin/dartaotruntime` and the other tools. `EnvKeys` adds this `bin` directory to `PATH`.
 
 ## ia32 only for older versions
 
-The Dart archive has no ia32 SDK for newer releases. On Linux and Windows, the newest versions that have one are stable `3.8.0`, beta `3.9.0-100.2.beta` and dev `3.9.0-138.0.dev`. On ia32, `vfox install dart@stable`, `@beta` and `@dev` therefore fail with `get checksum failed: HTTP 404`, and so does an exact version without an ia32 archive. A version that has one installs:
+On Linux and Windows the last ia32 SDKs are stable `3.8.0`, beta `3.9.0-100.2.beta` and dev `3.9.0-138.0.dev`. On ia32, request a version that has an archive.
 
 ```bash
 vfox install dart@3.8.0
 ```
 
-`vfox search dart` does not filter by architecture, so it also lists the versions that have no ia32 SDK.
+## arm64 availability
 
-## arm64 is not supported
+Stable arm64 releases start at `1.22.1` on Linux, `2.14.0` on macOS and `2.18.0` on Windows. Windows releases `2.18.3` through `3.2.2` have no arm64 archive. The next one is `3.2.3`.
 
-Only `amd64` and `386` are mapped in `lib/util.lua`. For any other architecture — including `arm64` on Apple silicon, ARM Windows or ARM Linux — the mapping calls Lua's `error(...)` with a message naming the architecture (for example `dart does not support arm64 architecture`). As a result `vfox search` and `vfox install` fail on those platforms instead of installing an SDK that does not match. There is no arm64 build support, fallback or emulation in this plugin.
+`vfox search dart` lists releases across architectures. If the checksum request returns HTTP 404, installation stops with the version and platform in the message, for example `Dart SDK 3.2.2 is unavailable for windows-arm64 (checksum HTTP 404)`. There is no fallback to a different architecture.
 
 See [development.md](development.md) for the mapping in the code and [versions.md](versions.md) for how versions are chosen within a supported platform.
